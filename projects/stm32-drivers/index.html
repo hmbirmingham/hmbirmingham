@@ -33,8 +33,8 @@
     <h1 class="page-title">STM32 Bare-Metal<br>Drivers.</h1>
     <p class="page-lead">
       Register-level drivers for an STM32 Cortex-M4, written from the chip's reference manual with
-      <b>no vendor libraries</b>. GPIO and UART are confirmed on hardware and are what this page reports. I2C and
-      SPI are written and awaiting the same treatment. The point of writing them this way is that
+      <b>no vendor libraries</b>. GPIO and UART are confirmed on hardware and are what this page reports. Two
+      I2C projects are written and awaiting the same treatment. The point of writing them this way is that
       nothing is hidden: every register write is mine, and when the output was wrong I had to understand the clock
       tree rather than file a bug against somebody's HAL.
     </p>
@@ -66,9 +66,10 @@
           as well.
         </p>
         <p>
-          The repository has since grown an I2C1 master for an SSD1306 display and an SPI1 driver for a BME280
-          sensor. Neither is reported here, because what makes a driver finished on this page is a recorded
-          measurement on the part, and I have not written that down for either one yet.
+          The repository has since grown two more projects, an I2C1 master for an SSD1306 display and a second
+          for a BME280 sensor. Each has a host test covering its arithmetic, which runs without a board. Neither
+          is reported here, because what makes a driver finished on this page is a recorded measurement on the
+          part, and I have not written that down for either one yet.
         </p>
       </div>
     </div>
@@ -99,7 +100,7 @@
         <div class="prose">
           <ul>
             <li><b>No logic analyzer capture of the serial pin.</b> The bit timing is calculated from the configured baud rate and confirmed by the fact that a receiver decodes the stream without errors. It has not been measured on a scope, so I do not claim measured bit timing.</li>
-            <li><b>Two peripherals proven, two written.</b> GPIO and UART are confirmed on hardware. An I2C1 master driving an SSD1306 display and an SPI1 driver reading a BME280 are written and in the repository, but I have not recorded hardware confirmation for either, so I do not count them yet. ADC with DMA and an RTOS port are on the roadmap with no code.</li>
+            <li><b>Two peripherals proven, two written, and no SPI.</b> GPIO and UART are confirmed on hardware. Two further projects drive an SSD1306 display and a BME280 sensor, both over I2C1, and both have host tests for their clock and compensation arithmetic but no recorded bench confirmation, so I do not count them yet. The folder holding the BME280 work is named 04-spi, which is where I meant to take it: the sensor is wired with CSB high, so it is running in I2C mode and no SPI register is touched anywhere in the repository. SPI, ADC with DMA and an RTOS port are all still ahead of me.</li>
             <li><b>Transmit path.</b> The verified work is transmit and the rejection of wrong-speed data. I do not claim a validated receive path.</li>
           </ul>
         </div>
