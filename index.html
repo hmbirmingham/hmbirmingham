@@ -158,12 +158,12 @@
           </div>
           <div class="project-title">Hardware Matrix Accelerator</div>
           <div class="project-desc">
-            A 4x4 grid of multiply units in hardware, aimed at offloading the matrix math behind 3D point cloud
-            transforms from a microcontroller. Verified in cycle-accurate simulation.
+            A 4x4 grid of multiply units in hardware that offloads the matrix math behind 3D point cloud
+            transforms from a microcontroller, measured against the same transform running on the microcontroller.
           </div>
           <div class="chips">
-            <div class="chip"><div class="chip-v">2.5</div><div class="chip-k">clock cycles per point</div></div>
-            <div class="chip"><div class="chip-v">Bit-exact</div><div class="chip-k">vs fixed-point reference</div></div>
+            <div class="chip"><div class="chip-v">36x</div><div class="chip-k">fewer cycles than the Cortex-M4</div></div>
+            <div class="chip"><div class="chip-v">83.68 MHz</div><div class="chip-k">post-route on an LFE5U-25F</div></div>
           </div>
           <div class="tech-tags">
             <span class="tech-tag">SystemVerilog</span>
