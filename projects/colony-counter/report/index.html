@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instrumentation and Software System · Thesis A Report · Mikey Birmingham</title>
+  <meta name="description" content="BME 4999 Thesis A report, Fall 2026: the design and first blind validation of an automated bacterial colony counter. 250 held-out plates scored by position, a software defect found and fixed that raised pooled F1 from 0.869 to 0.918, and a pre-registered experiment separating the method's errors from the test plates' errors." />
+  <link rel="canonical" href="https://hmbirmingham.me/projects/colony-counter/report/" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230071e3'/><text x='32' y='44' font-family='-apple-system,Helvetica,sans-serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'>MB</text></svg>" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://hmbirmingham.me/projects/colony-counter/report/" />
+  <meta property="og:title" content="Automated Bacterial Colony Counter: Instrumentation and Software System" />
+  <meta property="og:description" content="BME 4999 Thesis A report, Fall 2026: the design and first blind validation of an automated bacterial colony counter. 250 held-out plates scored by position, a software defect found and fixed that raised pooled F1 from 0.869 to 0.918, and a pre-registered experiment separating the method's errors from the test plates' errors." />
+  <meta property="og:image" content="https://hmbirmingham.me/assets/report/pipeline-stages.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="../../../assets/site.css" />
+</head>
+<body class="doc">
+
+  <div class="topbar">
+    <a class="back" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      Colony Counting Instrument
+    </a>
+    <div class="topbar-actions">
+      <a class="tb-btn" href="../validation-memo/">Validation memo</a>
+      <a class="tb-btn" href="https://github.com/hmbirmingham/imaging-system" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+        Source
+      </a>
+    </div>
+  </div>
+
+  <div class="page report">
+    <p class="page-eyebrow">BME 4999 Independent Study · Thesis A Report · Fall 2026</p>
+    <h1 class="page-title">Automated Bacterial Colony Counter: Instrumentation and Software System.</h1>
+    <div class="doc-meta">
+      <span>Hynes Birmingham</span>
+      <span>Advisor: Dr. Eric Ryberg, Allied Health Sciences, UConn</span>
+      <span>November 2026</span>
+    </div>
+    <p class="page-lead">
+      This is the full report, as submitted. It covers the instrument's design and the first blind validation of
+      its counting method, including the defect I found in my own pipeline, the two conclusions I had to revise,
+      and the experiment I ran against a pass criterion written down in advance.
+    </p>
+
+    <nav class="toc" aria-label="Contents">
+      <div class="work-label">Contents</div>
+      <ol>
+        <li><a href="#abstract">Abstract</a></li>
+        <li><a href="#introduction">1. Introduction</a></li>
+        <li><a href="#related-work">2. Related Work</a></li>
+        <li><a href="#system-design">3. System Design</a></li>
+        <li><a href="#validation-method">4. Validation Method</a></li>
+        <li><a href="#results">5. Results</a></li>
+        <li><a href="#discussion">6. Discussion</a></li>
+        <li><a href="#limitations">7. Limitations</a></li>
+        <li><a href="#real-plate-protocol">8. Real-Plate Protocol</a></li>
+        <li><a href="#conclusion">9. Conclusion</a></li>
+        <li><a href="#acknowledgments">Acknowledgments</a></li>
+        <li><a href="#use-of-ai-tools">Use of AI Tools</a></li>
+        <li><a href="#references">References</a></li>
+      </ol>
+    </nav>
+
+    <div class="report-body">
+<h1 id="abstract">Abstract</h1>
+<p>Counting bacterial colonies on agar plates is a routine measurement
+in microbiology, and it is still mostly done by hand. Manual counting is
+slow, differs between people, and becomes unreliable when plates are
+crowded and colonies touch. This project is building a low-cost
+instrument that photographs a backlit plate inside a fixed imaging
+chamber and counts colonies automatically on a Raspberry Pi 5.</p>
+<p>This report covers the instrument’s design and the first validation
+of its counting method. I tested the method on 250 computer-generated
+plates whose exact colony positions were known, without the method ever
+seeing those plates during development. Each detection was checked
+against the true colony positions, not just against the total count. The
+first result fell short of the target, with most errors on plates where
+colonies touch. Tracing the errors step by step found a software defect
+that was discarding correct separations of touching colonies. Fixing it
+raised the overall F1 score, a standard measure that combines missed and
+false detections, above the target, with four of five conditions
+passing. A follow-up experiment, with its pass criterion fixed in
+advance, showed that most of the remaining errors came from how the test
+plates drew touching colonies, not from the method. With touching
+colonies drawn realistically, the F1 score reached 0.97 on the two
+hardest conditions.</p>
+<p>These results validate the counting method, not its performance on
+any particular organism. Colony appearance differs between organisms and
+growth media, and the design handles that through organism and medium
+profiles that will be validated separately on real plates. Real-plate
+imaging begins at the end of this semester.</p>
+<h1 id="introduction">1. Introduction</h1>
+<p>A colony forming unit (CFU) is a living cell, or a small cluster of
+cells, that grows into a visible colony on a solid growth medium.
+Spreading a diluted sample on a plate and counting the colonies that
+grow is the standard way to estimate how many living bacteria a sample
+contained. In many labs, a person still marks each colony on the lid
+with a pen and tallies the marks. The FDA Bacteriological Analytical
+Manual recommends counting plates with 25 to 250 colonies and notes that
+crowded plates are hard to count [1]. Crowded plates, small colonies,
+and colonies that touch are where manual counting is hardest.</p>
+<p>The goal of this project is an instrument that is affordable for a
+teaching or clinical lab, open in both hardware and software, and
+validated in a way that states where it works and where it does not. The
+project started in January 2026. I am the principal developer of the
+hardware, the embedded software, and the image analysis. Dr. Ryberg
+advises on the hardware, the biology, and the direction of the work.</p>
+<p>This report focuses on the instrument’s design choices. Section 2
+reviews how existing counters handle the hardest part of the problem,
+separating colonies that touch, and places this instrument’s design
+among those options. The rest of the report tests whether that design
+holds up. The Fall 2026 contributions are:</p>
+<ol type="1">
+<li>A 3D-printed imaging chamber that holds the light source, plate, and
+camera in a fixed arrangement, so every image is taken the same
+way.</li>
+<li>A review of the first custom power board, with an automated check
+that must pass before the corrected board is ordered.</li>
+<li>A blind test of the counting method on 250 computer-generated
+plates, scored colony by colony.</li>
+<li>The diagnosis and fix of a software defect that caused most of the
+method’s errors on touching colonies, and a simple geometric rule for
+when two overlapping colonies can be told apart.</li>
+<li>An experiment with a fixed, advance pass criterion that separates
+errors of the method from errors of the test plates.</li>
+</ol>
+<h1 id="related-work">2. Related Work</h1>
+<p>Automated colony counters share most of their steps: correcting
+uneven lighting, separating colonies from the background, and filtering
+by size and shape. Where they differ is in how they split a cluster of
+touching colonies into individual colonies. This section reviews the
+main approaches to that step, what each one needs, and what that means
+for a low-cost instrument that has no labelled training data. Table 1
+summarizes the comparison.</p>
+<h2 id="what-makes-counting-hard">2.1 What makes counting hard</h2>
+<p>The FDA manual sets 25 to 250 colonies as the countable range for
+manual plate counts, with separate rules for plates that are too crowded
+to count and for estimating counts on crowded plates [1]. The range
+exists because accuracy drops at both ends. At the high end the problem
+is physical: colonies grow into each other. Any counting method is
+ultimately judged on crowded plates, because almost any method can count
+well-separated colonies.</p>
+<p>Crowding also changes the colonies themselves. Chacón et al. found
+that a colony’s size depends on the space available to it, so crowded
+colonies tend to be smaller [2]. Whether colonies on our media stop
+where they meet or overlap is still open, and the answer affects which
+counting approaches are viable.</p>
+<h2 id="classical-image-analysis-with-watershed-splitting">2.2 Classical
+image analysis with watershed splitting</h2>
+<p>The most common classical approach converts the image to a
+black-and-white mask of colonies, then builds a map in which every
+colony pixel stores its distance to the nearest edge. The center of a
+round colony is a peak in this map. The watershed algorithm places a
+seed at each peak and grows a region outward from each seed until
+regions meet, which splits touching colonies along the line between
+them. OpenCFU is a widely used open-source counter of this type, and in
+its original validation on high-quality images its error was not higher
+than that of a pooled group of human counters [3]. This approach suits a
+low-cost instrument because it needs no training data and every
+intermediate step can be inspected.</p>
+<p>Its weakness comes from the distance map. Two touching colonies
+separate only if their merged shape still has two peaks. When the
+overlap is deep, the smaller colony’s peak disappears and no seed can be
+placed for it. An independent study tested OpenCFU on a much more
+crowded dataset and measured 50.31% mean count error [4]. That is a
+different dataset from OpenCFU’s own validation, so it does not show
+that OpenCFU got worse. It shows how strongly accuracy depends on
+crowding. There is also an implementation detail: the OpenCV library
+marks watershed boundaries with a line one pixel wide and does not
+guarantee that neighbouring regions are otherwise separated [5]. How the
+regions are read out afterward decides whether the splits survive.
+Section 5.2 shows that this detail, not the distance map, caused most of
+my method’s errors.</p>
+<h2 id="splitting-by-colony-outline">2.3 Splitting by colony
+outline</h2>
+<p>A second approach works on the outline of a merged shape instead of
+its interior. Where two round colonies meet, the outline bends inward at
+a notch. Finding those notches, cutting the outline into arcs, and
+fitting a circle or ellipse to each arc recovers individual colonies
+even when the distance map has only one peak. Zafari et al. describe the
+general method for overlapping elliptical objects [6]. Song et
+al. combine the two approaches, using notches where they are clear and
+watershed where they are not [7], which matches the split between easy
+and hard overlaps measured in Section 5.3.</p>
+<p>MCount applies the outline approach to bacterial colonies [4]. It
+combines outline-based and region-based candidates and picks the best
+set of colonies by optimization. On 960 images it reported 3.99% mean
+count error, compared with 16.54% for NICE, 33.54% for AutoCellSeg, and
+50.31% for OpenCFU. It was tested on one organism under fluorescent
+imaging, its tuning settings depend on resolution and colony size, and
+its authors judged 3.90% of merged regions too merged for a person to
+label. Notch detection is also sensitive to noisy outlines and to
+several notches lying close together [8], which is a concern at the
+small colony sizes in this project.</p>
+<h2 id="estimating-instead-of-splitting">2.4 Estimating instead of
+splitting</h2>
+<p>A third option is to stop trying to separate every colony in a
+cluster and instead estimate how many it contains. Brugger et al. used a
+classifier on groups of merged colonies to produce the final count [9].
+This gives a count but not colony positions or individual colony shapes.
+It fits the FDA manual’s concept of an estimated count for crowded
+plates [1] and is a reasonable fallback for clusters no method can
+split.</p>
+<h2 id="trained-detectors">2.5 Trained detectors</h2>
+<p>Deep learning detectors replace the hand-built steps with a model
+trained on labelled images. The AGAR dataset contains about 18,000 plate
+images with 336,442 annotated colonies from five organisms, and
+detectors trained on it counted with errors of about 3.8% to 4.9% [10].
+The same work reports undercounting on plates with more than about 50
+colonies and on overlapping colonies, the same failure seen in classical
+methods. Other designs, such as StarDist, predict an outline for every
+pixel to separate crowded neighbours that simpler detectors merge
+[11].</p>
+<p>These methods require large labelled datasets, which our lab does not
+have yet, and their running cost on a Raspberry Pi 5 is unmeasured.</p>
+<h2 id="computer-generated-data-and-the-gap-to-real-plates">2.6
+Computer-generated data and the gap to real plates</h2>
+<p>When labelled real data is not available, computer-generated
+(synthetic) images are the usual substitute. Pawłowski et al. generated
+synthetic plates from only 100 real images and trained a detector on
+them. It reached a detection score (mean average precision, where 1.0 is
+perfect) of 0.416, against 0.520 for a detector trained on a much larger
+real dataset [12]. Randomizing the appearance of synthetic images
+widely, so that real images look like one more variation, is a standard
+way to narrow that gap [13]. Formally, error on real data is bounded by
+error on synthetic data plus the difference between the two kinds of
+data [14]. Synthetic testing can only reduce the first part.</p>
+<h2 id="how-counters-are-evaluated">2.7 How counters are evaluated</h2>
+<p>Published accuracy figures are hard to compare. In one independent
+evaluation of a commercial counter in fully automatic mode, mean count
+error ranged from 18.3% on blood agar to 59.7% on tryptic soy agar [15]:
+the same instrument changed by more than three times depending on the
+growth medium. The evaluations reviewed here report total counts rather
+than colony positions. A total count cannot tell a missed colony from a
+false one when the two cancel out.</p>
+<h2 id="where-this-design-sits">2.8 Where this design sits</h2>
+<div class="table-wrap"><table>
+<caption><p>Table 1. Approaches to separating touching
+colonies.</p></caption>
+<colgroup>
+<col style="width: 35%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 14%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Approach</th>
+<th style="text-align: left;">Splits deep overlap</th>
+<th style="text-align: left;">Needs labelled data</th>
+<th style="text-align: left;">Expected cost on embedded hardware</th>
+<th style="text-align: left;">Steps can be inspected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Distance map and watershed</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Low</td>
+<td style="text-align: left;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Outline splitting</td>
+<td style="text-align: left;">Partly</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Low to moderate</td>
+<td style="text-align: left;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cluster count estimation</td>
+<td style="text-align: left;">Count only</td>
+<td style="text-align: left;">Some</td>
+<td style="text-align: left;">Low</td>
+<td style="text-align: left;">Partly</td>
+</tr>
+<tr>
+<td style="text-align: left;">Trained detector</td>
+<td style="text-align: left;">Partly</td>
+<td style="text-align: left;">Yes, large</td>
+<td style="text-align: left;">Unmeasured</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table></div>
+<p>Table 1 shows that each approach trades one strength for another. I
+built this instrument on distance-map watershed because it needs no
+labelled data, which the lab does not have, and because every step can
+be inspected, which made the diagnosis in Section 5 possible. The
+reviewed work shows that watershed alone has a limit on deeply
+overlapping colonies. The open question this semester was how much of my
+method’s error came from that limit and how much from something else,
+and therefore whether an outline-splitting step or a trained detector is
+actually needed. The design allows either to be added as an extra step
+once real plates show which errors remain.</p>
+<h1 id="system-design">3. System Design</h1>
+<h2 id="overview">3.1 Overview</h2>
+<p>The instrument has four parts. A white LED on a heatsink shines up
+through a diffuser sheet and backlights the plate. The plate sits on the
+diffuser inside a closed chamber designed to block outside light. A
+Raspberry Pi Camera Module 3 looks down from a fixed height. A Raspberry
+Pi 5 captures images and runs the counting method through a small web
+application, which also records any corrections a user makes to a count.
+A custom power board is designed to power the Pi and control the LED
+from one 12 V supply. For now, LED brightness is set with a manual
+dial.</p>
+<h2 id="imaging-chamber">3.2 Imaging chamber</h2>
+<p>The chamber is a 3D-printed stack of matte black parts designed in
+CadQuery, a code-based CAD tool, so every dimension can be regenerated
+from a short list of parameters (Figure 1). It holds the LED, the
+diffuser and plate seat, two spacers that set the camera height, and a
+camera mount. Printed alignment pins at every joint let the stack go
+together only one way, so the distance between camera and plate, and
+with it the conversion from pixels to millimeters, is the same every
+time. The camera height is chosen so a 94 mm plate fills the image with
+a margin, giving about 8.9 pixels per millimeter at the current image
+size. The chamber is assembled.</p>
+<figure>
+<img src="../../../assets/report/chamber-exploded.png" alt="Exploded CAD view of the imaging chamber: base, drawer, plate stage with diffuser film beneath it, riser A with door, riser B, and lid, stacked vertically with alignment pins at each joint." loading="lazy"
+style="width:2.625in;height:3.34091in"
+alt="Figure 1. Imaging chamber, exploded view." />
+<figcaption aria-hidden="true"><p>Figure 1. Imaging chamber, exploded
+view.</p></figcaption>
+</figure>
+<h2 id="power-board">3.3 Power board</h2>
+<p>The power board is designed to convert 12 V to the 5 V the Pi needs,
+switch the LED on and off under the Pi’s control, and report current
+draw back to the Pi (Figure 2). The first version was manufactured and
+delivered in October. Before assembling it, I checked the connections in
+the manufacturing files against the design and found errors that would
+stop the board from working. I wrote a script that checks 15 required
+connections directly from the manufacturing files. The first version
+passes 2 of them. The corrected version must pass all 15 and be reviewed
+before it is ordered. Because the board is not needed to take images,
+the chamber was designed to run without it, so real-plate imaging does
+not wait on the corrected board.</p>
+<figure>
+<img src="../../../assets/report/power-pcb-top.png" alt="Top copper layer of the power board, 80 by 60 mm on 1.6 mm two-layer stock, showing the buck converter, inductor, LED switching transistor and three connectors with reference designators." loading="lazy"
+style="width:2.91667in;height:2.2961in"
+alt="Figure 2. First version of the power board, rendered from its manufacturing files." />
+<figcaption aria-hidden="true"><p>Figure 2. First version of the power
+board, rendered from its manufacturing files.</p></figcaption>
+</figure>
+<h2 id="counting-method">3.4 Counting method</h2>
+<p>The counting method takes one plate image and returns each colony’s
+position, area, and shape, along with flags for colonies that look
+unusual. Figure 3 shows its first four steps.</p>
+<ol type="1">
+<li><strong>Find the plate.</strong> The plate edge is located and
+excluded, and the pixel-to-millimeter scale is set from the plate’s
+known size.</li>
+<li><strong>Correct the lighting.</strong> A heavily blurred copy of the
+image is subtracted from it, which removes gradual brightness
+differences across the backlight.</li>
+<li><strong>Separate colonies from background.</strong> A brightness
+threshold produces a black-and-white mask of colony pixels, and small
+gaps are cleaned up.</li>
+<li><strong>Split touching colonies.</strong> The distance map is
+computed, a seed is placed at each peak, and watershed grows one region
+per seed (Section 2.2).</li>
+<li><strong>Measure and filter.</strong> The outline of each region is
+traced. Regions are rejected if they are too small, larger than 20.0
+mm², or too far from round.</li>
+<li><strong>Flag unusual colonies.</strong> Colonies whose size or shape
+differs from the rest of the plate by more than 2.5 standard deviations
+are flagged, as are colonies touching a neighbour.</li>
+</ol>
+<figure>
+<img src="../../../assets/report/pipeline-stages.png" alt="Four pipeline stages on one worst-case held-out plate: the raw synthetic input, the image after illumination correction, the binary threshold isolating colonies, and watershed segmentation with each region drawn in a different colour." loading="lazy"
+style="width:5.83333in;height:1.49201in"
+alt="Figure 3. The first four steps on one computer-generated test plate: (a) original image, (b) after lighting correction, (c) black-and-white mask, (d) regions after watershed, one color per region." />
+<figcaption aria-hidden="true"><p>Figure 3. The first four steps on one
+computer-generated test plate: (a) original image, (b) after lighting
+correction, (c) black-and-white mask, (d) regions after watershed, one
+color per region.</p></figcaption>
+</figure>
+<h2 id="organism-and-medium-profiles">3.5 Organism and medium
+profiles</h2>
+<p>Different organisms grow colonies with different size, shape, color,
+edges, and spreading behaviour, and the same organism can look different
+on different growth media. The design keeps that variation out of the
+counting method itself. The method in Section 3.4 is the same for every
+plate. Organism and medium differences enter through a profile store,
+which is looked up for each organism and plate type pair and records the
+expected colony size range, colony color, and medium appearance.</p>
+<p>This separation decides what each kind of validation can claim:</p>
+<ul>
+<li><strong>Method validation</strong> (this report) tests whether the
+method finds, separates, and measures colonies correctly as crowding,
+contact, size spread, shape irregularity, and lighting vary. These are
+some of the properties along which organisms differ. Color,
+translucency, and spreading are not tested, and the test plates model no
+specific organism or medium.</li>
+<li><strong>Profile validation</strong> (Spring 2027 onward) tests
+whether a profile’s settings are right for that organism on that medium,
+using real plates of known organism and medium.</li>
+</ul>
+<p>Profiles are designed to change only the method’s settings and flags.
+The expected size range from a profile is meant to replace the single
+fixed size limit in step 5 (Section 5.5), and anything outside a
+profile’s expected behaviour is flagged for review rather than counted
+or dropped silently. A profile is not used for counting until it has
+been validated on real plates. An organism that behaves differently from
+what the method assumes, such as one with spreading colonies or diffuse
+edges, will show up as an error specific to its profile and be handled
+there, without changing the method validated in this report.</p>
+<h1 id="validation-method">4. Validation Method</h1>
+<h2 id="why-computer-generated-plates">4.1 Why computer-generated
+plates</h2>
+<p>There were no real plate images taken under consistent conditions
+this semester, because the chamber that provides those conditions was
+finished only in November. The useful question was therefore not how
+accurate the method is on real plates, but whether it is correct and
+where and why it fails. Computer-generated plates answer that question
+well because the true position and size of every colony is known
+exactly.</p>
+<p>As Section 3.5 explains, what is validated here is the method, not
+any organism.</p>
+<h2 id="key-terms">4.2 Key terms</h2>
+<ul>
+<li><strong>Ground truth:</strong> the true position and size of every
+colony, known exactly because the plate was generated by computer.</li>
+<li><strong>Precision:</strong> the fraction of detected colonies that
+are real. Precision of 1.000 means no false colonies.</li>
+<li><strong>Recall:</strong> the fraction of real colonies that were
+detected. Recall of 0.900 means 10% were missed.</li>
+<li><strong>F1 score:</strong> a single number between 0 and 1 that
+combines precision and recall, and is high only when both are high. It
+is the main measure in this report, with a target of 0.90.</li>
+<li><strong>Count error:</strong> the difference between the detected
+and true colony count, as a percentage of the true count.</li>
+<li><strong>Held-out plates:</strong> plates generated under conditions
+the method was never developed or adjusted against.</li>
+</ul>
+<h2 id="test-plate-generator">4.3 Test plate generator</h2>
+<p>The generator draws colonies as filled circles on a circular plate,
+with optional uneven lighting and rough edges for irregular shapes.
+Every plate can be regenerated exactly from a stored number, so every
+image is reproducible. Ground truth for each colony is saved next to the
+image. Colony radii range from 0.6 to 2.2 mm. A colony marked as
+touching is placed against the previous colony with its center pulled in
+by 30% to 70% of their combined radii. Section 5.4 examines this
+choice.</p>
+<h2 id="test-conditions">4.4 Test conditions</h2>
+<p>I defined five held-out test conditions (Table 2). Each mainly pushes
+one property well beyond the range used during development and keeps the
+others at normal values. Each condition has 50 plates, 250 in total.</p>
+<table style="width:100%;">
+<caption><p>Table 2. Held-out test conditions.</p></caption>
+<colgroup>
+<col style="width: 31%" />
+<col style="width: 25%" />
+<col style="width: 14%" />
+<col style="width: 12%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Condition (code name)</th>
+<th style="text-align: left;">Property pushed</th>
+<th style="text-align: left;">Development range</th>
+<th style="text-align: left;">Test range</th>
+<th style="text-align: left;">Colonies per plate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Crowded (dense_pack)</td>
+<td style="text-align: left;">Colonies per plate</td>
+<td style="text-align: left;">10 to 60</td>
+<td style="text-align: left;">80 to 120</td>
+<td style="text-align: left;">80 to 120</td>
+</tr>
+<tr>
+<td style="text-align: left;">Touching (high_touching)</td>
+<td style="text-align: left;">Share of colonies touching a
+neighbour</td>
+<td style="text-align: left;">5% to 15%</td>
+<td style="text-align: left;">25.2% to 39.4%</td>
+<td style="text-align: left;">29 to 40</td>
+</tr>
+<tr>
+<td style="text-align: left;">Uneven lighting (poor_illumination)</td>
+<td style="text-align: left;">Strength of backlight hotspot</td>
+<td style="text-align: left;">10% to 25%</td>
+<td style="text-align: left;">35.1% to 49.8%</td>
+<td style="text-align: left;">12 to 20</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mixed sizes (size_variance)</td>
+<td style="text-align: left;">Largest to smallest colony size</td>
+<td style="text-align: left;">1.5x to 2.5x</td>
+<td style="text-align: left;">3.54x to 4.98x</td>
+<td style="text-align: left;">12 to 20</td>
+</tr>
+<tr>
+<td style="text-align: left;">Irregular shapes
+(irregular_morphology)</td>
+<td style="text-align: left;">Roughness of colony edges</td>
+<td style="text-align: left;">0.05 to 0.10</td>
+<td style="text-align: left;">0.151 to 0.248</td>
+<td style="text-align: left;">12 to 20</td>
+</tr>
+</tbody>
+</table></div>
+<p>The crowded condition sits inside the FDA countable range [1] and
+still produces 15 to 38 touching pairs per plate, so it also stresses
+touching colonies. Overlap occurs well within normal counting
+conditions.</p>
+<h2 id="blind-scoring">4.5 Blind scoring</h2>
+<p>The method receives only the image. Ground truth is loaded afterward,
+only to score what the method has already returned. Each detected colony
+is matched to at most one true colony, by nearest center, and only if
+the two centers are within 1.5 times the true colony’s radius. I scored
+by position rather than by total count because a missed colony and a
+false one cancel in a total, and the plate looks perfect. Section 5.2
+shows why this mattered: the largest defect in the method could not be
+diagnosed from total counts.</p>
+<p>Matches, misses, and false detections are added up across all 50
+plates of a condition before precision, recall, and F1 are computed. The
+target of F1 0.90 per condition was fixed before the first run.
+Rerunning an evaluation gives identical numbers. The results are single
+values over 50 plates per condition, and no confidence intervals were
+computed.</p>
+<h2 id="change-control">4.6 Change control</h2>
+<p>Each change to the method during this evaluation followed the same
+process: state what I expected, make one change, rerun all 250 plates,
+and record the results before and after. A second, independent set of
+automated tests checks every code change against different plates and a
+different measure, the accuracy of each colony’s measured area. It also
+includes objects the method should reject, such as a 32.2 mm² blob.
+Running two test sets that measure different things caught a problem the
+first one could not see (Section 5.2).</p>
+<h1 id="results">5. Results</h1>
+<h2 id="initial-results">5.1 Initial results</h2>
+<p>Table 3 shows the first complete evaluation.</p>
+<div class="table-wrap"><table>
+<caption><p>Table 3. Initial results on 250 held-out
+plates.</p></caption>
+<colgroup>
+<col style="width: 38%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 12%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Condition</th>
+<th style="text-align: left;">Precision</th>
+<th style="text-align: left;">Recall</th>
+<th style="text-align: left;">F1</th>
+<th style="text-align: left;">Count error</th>
+<th style="text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Uneven lighting</td>
+<td style="text-align: left;">1.000</td>
+<td style="text-align: left;">0.999</td>
+<td style="text-align: left;">0.999</td>
+<td style="text-align: left;">0.11%</td>
+<td style="text-align: left;">Pass</td>
+</tr>
+<tr>
+<td style="text-align: left;">Irregular shapes</td>
+<td style="text-align: left;">1.000</td>
+<td style="text-align: left;">0.991</td>
+<td style="text-align: left;">0.996</td>
+<td style="text-align: left;">0.75%</td>
+<td style="text-align: left;">Pass</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mixed sizes</td>
+<td style="text-align: left;">1.000</td>
+<td style="text-align: left;">0.851</td>
+<td style="text-align: left;">0.919</td>
+<td style="text-align: left;">15.07%</td>
+<td style="text-align: left;">Pass</td>
+</tr>
+<tr>
+<td style="text-align: left;">Crowded</td>
+<td style="text-align: left;">1.000</td>
+<td style="text-align: left;">0.725</td>
+<td style="text-align: left;">0.840</td>
+<td style="text-align: left;">27.37%</td>
+<td style="text-align: left;">Fail</td>
+</tr>
+<tr>
+<td style="text-align: left;">Touching</td>
+<td style="text-align: left;">1.000</td>
+<td style="text-align: left;">0.645</td>
+<td style="text-align: left;">0.784</td>
+<td style="text-align: left;">35.44%</td>
+<td style="text-align: left;">Fail</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>All 250 plates</strong></td>
+<td style="text-align: left;"><strong>1.000</strong></td>
+<td style="text-align: left;"><strong>0.769</strong></td>
+<td style="text-align: left;"><strong>0.869</strong></td>
+<td style="text-align: left;"><strong>15.75%</strong></td>
+<td style="text-align: left;">Below target</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three of five conditions passed. The lighting result is the
+strongest: a backlight hotspot up to twice as strong as any seen in
+development caused almost no counting error. Precision was 1.000
+everywhere, so every error was a missed colony. Both failing conditions
+involve touching colonies.</p>
+<h2 id="finding-the-cause">5.2 Finding the cause</h2>
+<p>Two earlier rounds of changes had already fixed real problems,
+including one that the independent test set caught: a change to seed
+placement that shrank the measured area of isolated colonies by about
+10%. After these rounds, I measured the distance map between two heavily
+overlapping colonies, found no second peak, and concluded that the
+remaining errors were the built-in limit of the distance map and
+watershed described in Section 2.2. I reported that conclusion in my
+validation summary following the UMBC presentation.</p>
+<p>Further analysis showed this conclusion was incomplete. If deep
+overlap were the whole cause, colonies with a clear dip between them
+should still have split. I checked this directly in two ways. First, I
+traced where every missed colony was lost: 84.0% of misses on the
+crowded plates and 79.0% on the touching plates were inside a region
+that had been counted as one colony. The problem was failure to split,
+not filtering. Second, I sorted overlapping pairs by how separable they
+should be (Section 5.3). Of 57 isolated pairs with a dip of 2 pixels or
+more, which watershed separates easily, the method split none.</p>
+<p>This gap between prediction and result suggested a software defect
+rather than a limit of the approach. Following those pairs step by step,
+each one had two peaks, two watershed regions, and one outline. The
+colonies were lost in a single step. The method drew all watershed
+regions into one mask and traced outlines on it once. Watershed
+separates neighbouring regions with a line one pixel wide, but the
+outline tracer treats pixels that touch only at a corner as connected.
+Two correctly separated regions touching diagonally across that line
+were traced as one outline. Counting the same mask both ways on the
+touching plates confirmed it: 1,320 watershed regions became 1,110
+outlines. More than 200 correct splits were lost on that condition alone
+(Figure 4).</p>
+<figure>
+<img src="../../../assets/report/missed-colonies.png" alt="A touching-condition test plate before the fix. Each watershed region is a different colour and missed true colonies are circled in red. Several circles sit on regions that watershed had already separated correctly." loading="lazy"
+style="width:2.91667in;height:2.91667in"
+alt="Figure 4. A touching-condition test plate before the fix. Colors are watershed regions. Red circles are true colonies the method missed; several sit inside regions that watershed had already separated correctly." />
+<figcaption aria-hidden="true"><p>Figure 4. A touching-condition test
+plate before the fix. Colors are watershed regions. Red circles are true
+colonies the method missed; several sit inside regions that watershed
+had already separated correctly.</p></figcaption>
+</figure>
+<p>The fix traces one outline per watershed region. Table 4 compares
+results before and after.</p>
+<div class="table-wrap"><table>
+<caption><p>Table 4. Results before and after the outline
+fix.</p></caption>
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Condition</th>
+<th style="text-align: left;">F1 before</th>
+<th style="text-align: left;">F1 after</th>
+<th style="text-align: left;">False colonies after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Uneven lighting</td>
+<td style="text-align: left;">0.999</td>
+<td style="text-align: left;">1.000</td>
+<td style="text-align: left;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Irregular shapes</td>
+<td style="text-align: left;">0.996</td>
+<td style="text-align: left;">0.982</td>
+<td style="text-align: left;">30</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mixed sizes</td>
+<td style="text-align: left;">0.919</td>
+<td style="text-align: left;">0.920</td>
+<td style="text-align: left;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Crowded</td>
+<td style="text-align: left;">0.840</td>
+<td style="text-align: left;">0.904</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr>
+<td style="text-align: left;">Touching</td>
+<td style="text-align: left;">0.784</td>
+<td style="text-align: left;">0.877</td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>All 250 plates</strong></td>
+<td style="text-align: left;"><strong>0.869</strong></td>
+<td style="text-align: left;"><strong>0.918</strong></td>
+<td style="text-align: left;"><strong>41</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Precision, all plates</td>
+<td style="text-align: left;">1.000</td>
+<td style="text-align: left;">0.995</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Count error, all plates</td>
+<td style="text-align: left;">15.75%</td>
+<td style="text-align: left;">11.43%</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Unusual-colony flag F1</td>
+<td style="text-align: left;">0.234</td>
+<td style="text-align: left;">0.405</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table></div>
+<p>Overall F1 passed 0.90 for the first time, and the crowded condition
+now passes. The worst single plate went from 10 of 29 colonies found to
+22. The unusual-colony flags also improved with no change to that step,
+because colonies that were finally split also received their touching
+flag.</p>
+<p>The fix also lowered precision. Precision fell from 1.000 to 0.995:
+41 false colonies against 7,683 correct ones. Thirty of them are on the
+irregular-shapes condition, where watershed sometimes splits one jagged
+colony in two. Before the fix, the same defect was merging those pieces
+back together. The perfect precision I had reported earlier was partly a
+side effect of the method failing to split anything. The method rarely
+creates false colonies, and when it does, it is usually splitting a real
+colony in two. I issued a corrected version of the summary.</p>
+<h2 id="when-two-overlapping-colonies-can-be-separated">5.3 When two
+overlapping colonies can be separated</h2>
+<p>To understand what remained, I worked out when the distance map can
+separate two overlapping colonies at all. For two circular colonies with
+radii r₁ ≥ r₂ whose centers are a distance d apart, the smaller colony
+keeps its own peak only if</p>
+<p>d² &gt; r₁² − r₂² (1)</p>
+<p>When it does, the depth of the dip between the two peaks is</p>
+<p>h = r₂ − √(r₂² − a²), where a = (d² + r₂² − r₁²) / (2d) (2)</p>
+<p>The pair I had measured earlier, with radii of 10.5 and 7.5 pixels
+and centers 5.8 pixels apart, gives d² = 33.6 against r₁² − r₂² = 54.0.
+It fails Equation 1, which matches the missing peak I measured. It was a
+real example of the limit, but one of the hardest pairs in the set, and
+I had generalized from it.</p>
+<p>Table 5 sorts every overlapping pair in the two failing conditions by
+Equations 1 and 2, using a diagnostic script run against the method. An
+isolated pair is one that does not touch any third colony.</p>
+<div class="table-wrap"><table>
+<caption><p>Table 5. Overlapping pairs sorted by how separable they
+are.</p></caption>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 23%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Class</th>
+<th style="text-align: left;">Crowded</th>
+<th style="text-align: left;">Touching</th>
+<th style="text-align: left;">Isolated pairs split, before fix</th>
+<th style="text-align: left;">Isolated pairs split, after fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">A: no second peak</td>
+<td style="text-align: left;">32.0%</td>
+<td style="text-align: left;">30.7%</td>
+<td style="text-align: left;">0 of 317</td>
+<td style="text-align: left;">0 of 317</td>
+</tr>
+<tr>
+<td style="text-align: left;">B: dip under 1 pixel</td>
+<td style="text-align: left;">41.8%</td>
+<td style="text-align: left;">37.2%</td>
+<td style="text-align: left;">3 of 419</td>
+<td style="text-align: left;">144 of 419</td>
+</tr>
+<tr>
+<td style="text-align: left;">C: dip 1 to 2 pixels</td>
+<td style="text-align: left;">12.4%</td>
+<td style="text-align: left;">15.0%</td>
+<td style="text-align: left;">1 of 114</td>
+<td style="text-align: left;">109 of 114</td>
+</tr>
+<tr>
+<td style="text-align: left;">D: dip 2 pixels or more</td>
+<td style="text-align: left;">13.8%</td>
+<td style="text-align: left;">17.1%</td>
+<td style="text-align: left;">0 of 57</td>
+<td style="text-align: left;">55 of 57</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rule predicts the corrected method’s behaviour well. Class A, the
+true limit of any distance-map method, stays at zero. Classes C and D,
+which were always separable, now split 96% of the time. Class B may
+improve with higher image resolution. Many of the remaining failures sit
+in clusters of three or more colonies, where a two-colony rule no longer
+applies.</p>
+<h2 id="testing-the-test-plates">5.4 Testing the test plates</h2>
+<p>The rule pointed back at the generator, which placed touching
+colonies with their centers pulled in by 30% to 70% of their combined
+radii. I added each colony’s visible fraction to the ground truth: the
+share of its area not covered by another colony (Table 6).</p>
+<div class="table-wrap"><table>
+<caption><p>Table 6. True colonies by visible fraction.</p></caption>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 29%" />
+<col style="width: 29%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Condition</th>
+<th style="text-align: left;">Under 10% visible</th>
+<th style="text-align: left;">Under 25% visible</th>
+<th style="text-align: left;">0% visible</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Crowded</td>
+<td style="text-align: left;">5.05%</td>
+<td style="text-align: left;">8.86%</td>
+<td style="text-align: left;">2.43%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Touching</td>
+<td style="text-align: left;">6.73%</td>
+<td style="text-align: left;">12.26%</td>
+<td style="text-align: left;">3.21%</td>
+</tr>
+</tbody>
+</table></div>
+<p>A colony with 0% visible leaves nothing in the image, so no method
+can find it. Part of the remaining error could never be recovered.</p>
+<p>To separate errors of the method from errors of the test plates, I
+generated 400 new plates in four steps, keeping colony count and
+touching rate the same and changing only how contact was drawn:</p>
+<ul>
+<li><strong>Step 0:</strong> the original deep overlap (control).</li>
+<li><strong>Step 1:</strong> colonies meet edge to edge, with centers
+90% to 100% of their combined radii apart.</li>
+<li><strong>Step 2:</strong> step 1 plus a thin visible edge where
+colonies meet.</li>
+<li><strong>Step 3:</strong> step 2 plus shading, blur, and camera
+noise.</li>
+</ul>
+<p>Each step was run at the touching condition’s colony counts and at
+the crowded condition’s colony counts.</p>
+<p>I wrote down and saved the pass criterion before running anything. If
+F1 is at least 0.90 on both step 3 sets, the method holds. If not, but
+at least 80% of misses are colonies less than 25% visible, the method
+holds on what is visible. Otherwise the method has a real weakness, and
+the step where F1 drops identifies it.</p>
+<p>The method met the pass criterion. F1 was 0.966 at touching-condition
+counts and 0.968 at crowded-condition counts. The step 0 controls
+closely matched the earlier results (0.870 against 0.877, and 0.906
+against 0.904), which shows the experiment reproduces the original
+conditions.</p>
+<ul>
+<li><strong>Almost all of the improvement came from step 0 to step
+1.</strong> The visible edge, shading, blur, and noise left F1
+essentially unchanged (0.961, 0.958, 0.966). The two failing conditions
+were failing because of how the test plates drew contact.</li>
+<li><strong>The distance-map limit applies only to unusual size
+ratios.</strong> Class A pairs went from 85 and 239 at step 0 to zero at
+steps 1 through 3. When colonies meet edge to edge, Equation 1 holds
+unless the smaller colony’s radius is under about a tenth of the larger
+one’s, and the generated size range never goes below about a
+quarter.</li>
+<li><strong>The visible edge did not help.</strong> The method converts
+the image to a black-and-white mask before splitting, so a visible seam
+between colonies is lost before the split happens. Across all eight new
+sets, only 3 false colonies appeared on empty agar. All other false
+colonies were real colonies split in two.</li>
+</ul>
+<h2 id="remaining-gaps">5.5 Remaining gaps</h2>
+<p><strong>Size limit.</strong> On the mixed-sizes condition, 120 of 121
+missed colonies were single colonies larger than the fixed 20.0 mm²
+limit, rejected outright. Raising the limit fixes that condition, but a
+limit high enough would also accept the 32.2 mm² blob the independent
+tests expect to be rejected. The organism and medium profiles already
+record an expected size range (Section 3.5), but it is currently used
+only after counting, to flag colonies. Using that range in place of the
+fixed limit is the right fix, and it has not been made yet.</p>
+<p><strong>Unusual-colony flags.</strong> At F1 0.405, this is the
+weakest step, and I have deliberately not adjusted it. Comparing each
+colony only to its own plate always flags something, even on plates with
+no unusual colonies, and there are no labelled real colonies to train a
+better step on. Adjusting it now would only tune it to the test
+plates.</p>
+<h1 id="discussion">6. Discussion</h1>
+<h2 id="what-this-semester-established">6.1 What this semester
+established</h2>
+<p>On computer-generated plates, the counting method meets its overall
+target (F1 0.918) and passes four of five conditions. The remaining
+condition, touching colonies, passes once contact is drawn realistically
+(F1 0.966). The main causes of the method’s errors are identified.
+Further adjustment would mostly tune the method to the generator, so I
+proposed pausing work on splitting until real plates show which errors
+remain.</p>
+<h2 id="revised-conclusions">6.2 Revised conclusions</h2>
+<p>Two conclusions I reported earlier in the semester did not hold
+up.</p>
+<p>The first was that precision of 1.000 was a property of the method.
+It was partly a side effect of a defect that prevented splitting.</p>
+<p>The second was that the errors on touching colonies were the built-in
+limit of watershed. The limit exists and I measured it correctly, but it
+was one of three causes. The outline step was a larger one: fixing it
+alone raised overall F1 from 0.869 to 0.918. The fixed size limit
+rejecting whole clusters was another, and the limit itself depended on
+an overlap depth that may not occur on real plates. The lesson I am
+building into the automated tests is to check that nothing is lost
+between steps: if watershed makes N regions, N outlines should come out.
+That check would have caught this defect early.</p>
+<h2 id="a-design-limit">6.3 A design limit</h2>
+<p>The method makes every splitting decision on a black-and-white mask
+of a grayscale image. Anything the backlit image shows inside a cluster,
+such as a darker line where colonies meet, and all color information, is
+lost before splitting. On the flat-colored test plates this costs
+nothing. On real plates it may be the most useful information available,
+and that can only be tested with real images.</p>
+<h2 id="what-this-means-for-the-design">6.4 What this means for the
+design</h2>
+<p>Section 2 framed the choice of splitting approach as the central
+design decision. The reviewed work treats the distance map’s limit as
+the main weakness of watershed methods, and I did too at first. In this
+method it was not the only cause: fixing how regions were read out after
+watershed raised overall F1 from 0.869 to 0.918. That readout step is a
+detail the OpenCV documentation notes [5] but that none of the counting
+papers I reviewed discuss. It is worth checking in any watershed
+implementation.</p>
+<p>With realistic contact, the limit applies only to colony pairs far
+more different in size than those generated here. If real colonies meet
+edge to edge rather than overlap, a well-implemented watershed method
+may be enough for most plates. Outline splitting as in MCount [4], or an
+estimated count for clusters that cannot be split as in [9], then
+becomes a targeted addition for crowded clusters rather than a
+replacement. A trained detector remains the option with the most
+potential and the highest cost, and it can only be trained once the
+app’s correction records have produced labelled real plates.</p>
+<p>Scoring by position found a defect that the total-count comparisons
+in the evaluations reviewed here could not have found, and reporting by
+condition rather than as one number reflects the finding in [15] that
+accuracy can vary several-fold with the medium.</p>
+<h1 id="limitations">7. Limitations</h1>
+<ul>
+<li><strong>Computer-generated plates only.</strong> No real plate
+contributes to any number in this report. The generator does not model
+agar color, organism appearance, translucency, bubbles, scratches,
+condensation, or glare from the lid.</li>
+<li><strong>Contact assumption.</strong> The contact experiment assumes
+colonies meet edge to edge. If colonies on our media flatten against
+each other or stop short instead, these numbers will change.</li>
+<li><strong>No organism or medium variation.</strong> This report
+validates the method only. Organism and medium behaviour is handled
+through profiles (Section 3.5), and each profile needs its own
+real-plate validation as it is filled in.</li>
+<li><strong>Image resolution.</strong> Images are currently captured at
+1280 by 960 pixels, and several method settings are in pixels. They need
+to be converted to millimeters before the resolution changes.</li>
+<li><strong>No uncertainty estimates.</strong> Results are single values
+over 50 plates per condition, without confidence intervals.</li>
+<li><strong>Hardware.</strong> The power board is not yet in use, and
+LED brightness is set by hand.</li>
+</ul>
+<h1 id="real-plate-protocol">8. Real-Plate Protocol</h1>
+<p>Real-plate imaging begins at the end of this semester. The proposed
+protocol, to be finalized with Dr. Ryberg, is designed so the data
+answers the open questions above rather than only producing an accuracy
+number.</p>
+<ul>
+<li><strong>Positions, not just counts.</strong> The defect in Section
+5.2 could not be diagnosed from total counts. The app already records
+confirmed, rejected, and added colonies by click, so it can provide the
+position of every colony.</li>
+<li><strong>Two independent human counts</strong> per plate, blind to
+each other and to the instrument, to establish how closely people
+agree.</li>
+<li><strong>Crowded plates on purpose</strong>, since well-separated
+plates would pass and reveal nothing about the failure studied
+here.</li>
+<li><strong>Early and late images</strong> of the same plate, which give
+colony positions before colonies merge and show whether they meet edge
+to edge or flatten.</li>
+<li><strong>Organism and medium recorded for every plate</strong>, so
+results can be reported per profile and the method’s real-plate
+performance separated from profile effects.</li>
+<li><strong>A catalogue of failures.</strong> Real-plate errors are
+sorted into the categories used here, plus any new ones, which feed back
+into the generator.</li>
+</ul>
+<h1 id="conclusion">9. Conclusion</h1>
+<p>This semester produced a fixed imaging chamber, an automated check
+that gates the corrected power board, and a counting method validated
+blind on 250 computer-generated plates. Overall F1 rose from 0.869 to
+0.918 by finding a defect rather than by adjusting settings, and an
+experiment with a pass criterion fixed in advance showed that most of
+the remaining error came from how the test plates drew touching
+colonies.</p>
+<p>Further progress requires real plates imaged under consistent
+conditions, which the completed chamber now allows.</p>
+<h1 id="acknowledgments">Acknowledgments</h1>
+<p>Thank you to Dr. Eric Ryberg for advising this project and for his
+guidance on both the hardware and the biology, Haley for handling lab
+purchasing, and the CAPS program for supporting my research.</p>
+<h1 id="use-of-ai-tools">Use of AI Tools</h1>
+<p>I used Anthropic’s Claude as a coding and writing assistant during
+this project. In software, I used it through Claude Code to help
+implement and review changes to the counting method, the test plate
+generator, and the evaluation code, working on separate development
+branches under my direction. I designed the experiments, set the pass
+criteria before running them, and reviewed and approved every change
+myself. In writing, I used it to help organize and edit this report from
+my own notes, results files, and source reviews. All results in this
+report come from code in my repository, either from saved evaluation
+results or from diagnostic scripts run against that code. I reviewed
+each cited source myself, some in full and some at abstract level. AI
+output was not used as a source for any factual claim.</p>
+<h1 id="references">References</h1>
+<p>[1] L. Maturin and J. T. Peeler, “Chapter 3: Aerobic plate count,” in
+<em>Bacteriological Analytical Manual</em>, U.S. Food and Drug
+Administration, Jan. 2001.</p>
+<p>[2] J. M. Chacón, W. Möbius, and W. R. Harcombe, “The spatial and
+metabolic basis of colony size variation,” <em>ISME J.</em>, vol. 12,
+no. 3, pp. 669-680, 2018, doi: 10.1038/s41396-017-0038-0.</p>
+<p>[3] Q. Geissmann, “OpenCFU, a new free and open-source software to
+count cell colonies and other circular objects,” <em>PLoS ONE</em>,
+vol. 8, no. 2, Art. no. e54072, 2013, doi:
+10.1371/journal.pone.0054072.</p>
+<p>[4] S. Chen, P.-H. Huang, H. Kim, Y. Cui, and C. R. Buie, “MCount: An
+automated colony counting tool for high-throughput microbiology,”
+<em>PLoS ONE</em>, vol. 20, no. 3, Art. no. e0311242, 2025, doi:
+10.1371/journal.pone.0311242.</p>
+<p>[5] OpenCV, “Image segmentation: cv::watershed,” <em>OpenCV 4.x
+Documentation</em>. [Online]. Available:
+https://docs.opencv.org/4.x/d3/d47/group__imgproc__segmentation.html</p>
+<p>[6] S. Zafari, T. Eerola, J. Sampo, H. Kälviäinen, and H. Haario,
+“Segmentation of overlapping elliptical objects in silhouette images,”
+<em>IEEE Trans. Image Process.</em>, vol. 24, no. 12, pp. 5942-5952,
+Dec. 2015, doi: 10.1109/TIP.2015.2492828.</p>
+<p>[7] H. Song, Q. Zhao, and Y. Liu, “Splitting touching cells based on
+concave-point and improved watershed algorithms,” <em>Front. Comput.
+Sci.</em>, vol. 8, no. 1, pp. 156-162, 2014, doi:
+10.1007/s11704-013-3130-2.</p>
+<p>[8] M. Miró-Nicolau, G. Moyà-Alcover, M. González-Hidalgo, and A.
+Jaume-i-Capó, “Improving concave point detection to better segment
+overlapped objects in images,” <em>Multimed. Tools Appl.</em>, vol. 83,
+no. 8, pp. 24339-24359, 2024, doi: 10.1007/s11042-023-15382-1.</p>
+<p>[9] S. D. Brugger, C. Baumberger, M. Jost, W. Jenni, U. Brugger, and
+K. Mühlemann, “Automated counting of bacterial colony forming units on
+agar plates,” <em>PLoS ONE</em>, vol. 7, no. 3, Art. no. e33695, 2012,
+doi: 10.1371/journal.pone.0033695.</p>
+<p>[10] S. Majchrowska <em>et al.</em>, “AGAR a microbial colony dataset
+for deep learning detection,” arXiv:2108.01234, 2021.</p>
+<p>[11] U. Schmidt, M. Weigert, C. Broaddus, and G. Myers, “Cell
+detection with star-convex polygons,” in <em>Proc. Med. Image Comput.
+Comput. Assist. Interv. (MICCAI)</em>, LNCS vol. 11071, 2018,
+pp. 265-273, doi: 10.1007/978-3-030-00934-2_30.</p>
+<p>[12] J. Pawłowski, S. Majchrowska, and T. Golan, “Generation of
+microbial colonies dataset with deep learning style transfer,” <em>Sci.
+Rep.</em>, vol. 12, Art. no. 5212, 2022, doi:
+10.1038/s41598-022-09264-z.</p>
+<p>[13] J. Tobin, R. Fong, A. Ray, J. Schneider, W. Zaremba, and P.
+Abbeel, “Domain randomization for transferring deep neural networks from
+simulation to the real world,” in <em>Proc. IEEE/RSJ Int. Conf. Intell.
+Robots Syst. (IROS)</em>, 2017, pp. 23-30.</p>
+<p>[14] S. Ben-David, J. Blitzer, K. Crammer, A. Kulesza, F. Pereira,
+and J. W. Vaughan, “A theory of learning from different domains,”
+<em>Mach. Learn.</em>, vol. 79, no. 1-2, pp. 151-175, 2010.</p>
+<p>[15] E. Heuser, K. Becker, and E. A. Idelevich, “Evaluation of an
+automated system for the counting of microbial colonies,” <em>Microbiol.
+Spectr.</em>, vol. 11, no. 4, Art. no. e00673-23, 2023, doi:
+10.1128/spectrum.00673-23.</p>
+
+    </div>
+
+    <p class="page-foot">
+      Code for every result is at
+      <a href="https://github.com/hmbirmingham/imaging-system" target="_blank" rel="noopener">github.com/hmbirmingham/imaging-system</a>.
+      The earlier <a href="../validation-memo/">blind validation memo</a> covers the validation run alone, and is
+      superseded by this report where the two disagree.
+    </p>
+  </div>
+
+</body>
+</html>

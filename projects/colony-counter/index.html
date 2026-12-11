@@ -21,6 +21,7 @@
       Back to Portfolio
     </a>
     <div class="topbar-actions">
+      <a class="tb-btn solid" href="report/">Full report</a>
       <a class="tb-btn" href="validation-memo/">Validation memo</a>
       <a class="tb-btn" href="https://github.com/hmbirmingham/imaging-system" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
@@ -82,6 +83,10 @@
           A second experiment, with its pass criterion written down in advance, then showed that most of the error
           that remained was not in the method at all. It was in how my own test plates drew touching colonies.
         </p>
+        <p>
+          All of it is written up in full, with the tables, the figures and the sources, in my
+          <a href="report/">BME 4999 Thesis A report</a>.
+        </p>
       </div>
     </div>
 
@@ -114,6 +119,10 @@
           of those 41 are on the irregular-shapes condition where watershed sometimes splits one jagged colony in
           two. Before the fix, the same defect had been merging those pieces back together and hiding the error.
         </p>
+        <figure class="fig">
+          <img src="../../assets/report/missed-colonies.png" loading="lazy" alt="A touching-condition test plate before the fix. Each watershed region is a different colour and missed true colonies are circled in red. Several circles sit on regions that watershed had already separated correctly." />
+          <figcaption>A touching-condition plate before the fix. Colours are watershed regions, red circles are true colonies the pipeline missed. Several sit inside regions watershed had already separated correctly, which is the defect.</figcaption>
+        </figure>
         <h3>Where the limit actually binds</h3>
         <p>
           I worked out the condition under which the distance map can separate two overlapping circular colonies
@@ -196,6 +205,10 @@
           the same way. A 94 mm plate fills the frame with a margin at about <b>8.9 pixels per millimetre</b> at
           the current 1280 by 960 capture. The chamber is assembled.
         </p>
+        <figure class="fig">
+          <img src="../../assets/report/chamber-exploded.png" loading="lazy" alt="Exploded CAD view of the imaging chamber: base, drawer, plate stage with diffuser film beneath it, riser A with door, riser B, and lid, stacked vertically with alignment pins at each joint." />
+          <figcaption>The chamber as an exploded stack: base, drawer, plate stage with the diffuser under it, two risers that set the camera height, and the lid. Printed alignment pins mean it goes together one way.</figcaption>
+        </figure>
         <h3>Power electronics</h3>
         <p>
           A KiCad board designed to take 12 V to the 5 V the Pi needs, switch the LED under the Pi's control, and
@@ -206,6 +219,10 @@
           to take images, I designed the chamber to run without it, so imaging does not wait on the board. LED
           brightness is set by a manual dial today.
         </p>
+        <figure class="fig">
+          <img src="../../assets/report/power-pcb-top.png" loading="lazy" alt="Top copper layer of the power board, 80 by 60 mm on 1.6 mm two-layer stock, showing the buck converter, inductor, LED switching transistor and three connectors with reference designators." />
+          <figcaption>Rev A of the power board, 80 by 60 mm on 1.6 mm two-layer stock, rendered from the manufacturing files it was checked against. It passes 2 of the 15 required connections, so it was never assembled.</figcaption>
+        </figure>
         <h3>Counting pipeline</h3>
         <p>
           One plate image in, each colony's position, area and shape out, with flags on anything unusual. The
@@ -217,6 +234,10 @@
           a neighbour. Organism and medium differences stay out of the pipeline itself and enter through a profile
           store covering <b>39 organisms and 11 media types</b>, so the method is identical for every plate.
         </p>
+        <figure class="fig">
+          <img src="../../assets/report/pipeline-stages.png" loading="lazy" alt="Four pipeline stages on one worst-case held-out plate: the raw synthetic input, the image after illumination correction, the binary threshold isolating colonies, and watershed segmentation with each region drawn in a different colour." />
+          <figcaption>The first four stages on the worst held-out plate in the run, so the walkthrough shows the pipeline under stress rather than at its best: raw input, illumination corrected, thresholded, then watershed with one colour per region.</figcaption>
+        </figure>
       </div>
     </div>
 
@@ -239,6 +260,8 @@
 
     <p class="page-foot">
       Full pipeline is open source at <a href="https://github.com/hmbirmingham/imaging-system" target="_blank" rel="noopener">github.com/hmbirmingham/imaging-system</a>.
+      The complete write-up is the <a href="report/">BME 4999 Thesis A report</a>, with the
+      <a href="validation-memo/">validation memo</a> covering the validation run alone.
       Advised by Dr. Eric Ryberg, Department of Allied Health Sciences, University of Connecticut.
     </p>
   </div>
