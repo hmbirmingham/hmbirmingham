@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hardware Matrix Accelerator · Mikey Birmingham</title>
-  <meta name="description" content="A parameterized 4x4 systolic array in SystemVerilog that transforms a 3D point every 2.5 clock cycles, bit-exact against its fixed-point reference, verified with cocotb and mutation-tested. Simulation only: Fmax is not measured." />
+  <meta name="description" content="A parameterized 4x4 systolic array in SystemVerilog that transforms a 3D point every 2.5 clock cycles. Moving the arithmetic into ECP5 hard multipliers cut it from 13,028 LUT4s, which does not fit an HX8K, to 515 LUT4s plus 16 DSP blocks. Post-route Fmax is 83.68 MHz on an LFE5U-25F, and the same transform measured on an STM32F411RE takes 90.0 cycles per point against the array's 2.50." />
   <link rel="canonical" href="https://hmbirmingham.me/projects/matrix-accelerator/" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230071e3'/><text x='32' y='44' font-family='-apple-system,Helvetica,sans-serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'>MB</text></svg>" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://hmbirmingham.me/projects/matrix-accelerator/" />
   <meta property="og:title" content="Hardware Matrix Accelerator" />
-  <meta property="og:description" content="A 4x4 systolic array in SystemVerilog: 2.5 clock cycles per 3D point, bit-exact against the fixed-point reference, mutation-tested in CI." />
+  <meta property="og:description" content="A 4x4 systolic array in SystemVerilog: 2.50 clock cycles per 3D point against 90.0 on the Cortex-M4 it offloads, with a post-route Fmax of 83.68 MHz on ECP5." />
   <link rel="stylesheet" href="../../assets/site.css" />
 </head>
 <body class="doc">
@@ -35,7 +35,7 @@
       A parameterized 4x4 systolic array in SystemVerilog, built to offload the matrix math behind 3D point cloud
       transforms from a microcontroller. The 4x4 shape is deliberate: point cloud transforms are 4x4 homogeneous
       matrix multiplies, so the array maps onto a real workload rather than an arbitrary benchmark size.
-      <b>Simulation only.</b>
+      <b>Not yet on an FPGA:</b> timing is post-route, and the processor it is measured against is real.
     </p>
 
     <div class="page-tags">
@@ -47,9 +47,10 @@
     </div>
 
     <div class="chips">
-      <div class="chip"><div class="chip-v">2.5</div><div class="chip-k">clock cycles per 3D point</div></div>
-      <div class="chip"><div class="chip-v">Bit-exact</div><div class="chip-k">vs fixed-point reference</div></div>
-      <div class="chip"><div class="chip-v">1.50 mm</div><div class="chip-k">RMS quantization error</div></div>
+      <div class="chip"><div class="chip-v">2.50</div><div class="chip-k">clock cycles per 3D point</div></div>
+      <div class="chip"><div class="chip-v">36x</div><div class="chip-k">fewer cycles than the Cortex-M4</div></div>
+      <div class="chip"><div class="chip-v">83.68 MHz</div><div class="chip-k">post-route on an LFE5U-25F</div></div>
+      <div class="chip"><div class="chip-v">16 of 28</div><div class="chip-k">ECP5 DSP blocks used</div></div>
     </div>
 
     <div class="work">
@@ -77,7 +78,7 @@
 
     <div class="work">
       <div class="work-label">Results</div>
-      <h2>2.5 cycles per point, and no tolerance on correctness.</h2>
+      <h2>36x fewer cycles than the processor it offloads.</h2>
       <div class="prose">
         <p>
           The 4x4 homogeneous transform benchmark runs four points per tile in 10 cycles including fill and drain,
@@ -85,20 +86,67 @@
           translation carried through a power-of-two scale on the homogeneous component.
         </p>
         <p>
-          Accuracy is reported as two separate things, because they answer different questions. Against the
-          fixed-point reference model the RTL is <b>bit-exact</b>, with no tolerance allowed on that comparison:
-          the hardware either matches or the test fails. Against a floating-point reference, the error is
-          <b>1.50 mm RMS and 4.54 mm worst case</b>, which is the cost of the fixed-point format itself rather
-          than a fault in the design. The derived error bound for this format is 28.2 mm, so the measured figures
-          sit about 6x inside what the format guarantees. Every figure in that row is printed by the testbench on
-          each CI run.
+          Against a floating-point reference the error is <b>1.50 mm RMS and 4.54 mm worst case</b>. That is the
+          cost of the fixed-point format itself rather than a fault in the design: the derived bound for this
+          format is 28.2 mm, so the measured figures sit about 6x inside what the format guarantees. Every figure
+          is printed by the testbench on each CI run.
         </p>
-        <h3>Synthesis</h3>
+        <h3>Against the microcontroller</h3>
         <p>
-          Yosys cell counts only. On iCE40 the 16-bit configuration needs 13,028 LUT4s, which is 170% of an HX8K,
-          so it does not fit. On ECP5 it infers one hard multiplier per cell and costs 515 LUT4s, and 16-bit costs
-          the same as 8-bit because the DSP block covers both widths. ECP5 is the target. Each number is a
-          committed report file that a single script regenerates.
+          The same transform was measured in C on an <b>STM32F411RE</b>, on the board, with the cycle counter
+          rather than an emulator. Unrolled and compiled at -O2 it costs <b>90.0 cycles per point</b>, against
+          the array's 2.50: <b>36x fewer cycles</b>. A rolled version costs 202.0 cycles per point, and quoting
+          that one would flatter the array, so the comparison uses the faster C.
+        </p>
+        <p>
+          Both figures are cycles, so the ratio holds whatever either part is clocked at. It is also compute
+          against compute: the 2.50 excludes moving points in and results out, which is the gap described at the
+          bottom of this page, so treat 36x as the ceiling the data path has to live up to rather than a
+          system-level speedup.
+        </p>
+        <h3>Where the arithmetic lives</h3>
+        <p>
+          On iCE40 the 16-bit configuration needs <b>13,028 LUT4s</b> against an HX8K's 7,680. That is 170% of
+          the device, and it is not a tuning problem: no hard multiplier is inferred, so all sixteen 16x16
+          products are built out of fabric. On ECP5 the same RTL infers <b>one MULT18X18D per cell, all
+          sixteen</b>, and the logic cost falls to <b>515 LUT4s</b>. The arithmetic moved out of the fabric and
+          into dedicated silicon, which is a 25x reduction in LUTs bought with 16 DSP blocks.
+        </p>
+        <p>
+          That trade is what the resource profile should be read on. On an LFE5U-25F the array uses about
+          <b>2% of the LUTs and 16 of the 28 DSP blocks</b>, so the headroom it leaves is logic headroom, not
+          arithmetic headroom. Control logic, bus plumbing and a soft-core orchestrator fit in what remains
+          without an argument. A second DSP-heavy engine does not, and that is the constraint that decides what
+          this can share a device with.
+        </p>
+        <p>
+          The same trade removes a decision I expected to have to make. On ECP5 the 16-bit build costs
+          <b>515 LUT4s against 8-bit's 514</b>, because one DSP block covers both widths. Precision stopped being
+          a resource question, so the fixed-point format could be chosen on accuracy alone.
+        </p>
+        <p>
+          Those are Yosys cell counts of the bare array. Place and route tells a different and less flattering
+          story about logic, and the same one about multipliers: packed onto an LFE5U-25F the wrapper takes
+          <b>1,622 TRELLIS_COMB cells, 6.7% of the part</b>, against 16 of 28 DSP blocks. The two counts are not
+          a correction of each other, since they measure different modules in different units, and only the
+          multiplier figure is directly comparable.
+        </p>
+        <h3>Timing</h3>
+        <p>
+          Place and route gives <b>83.68 MHz</b> at DATA_W=16 on an LFE5U-25F, speed grade 6. The critical path
+          is 11.951 ns, split almost evenly between logic and routing, and it runs through a multiplier output.
+        </p>
+        <p>
+          That figure is deliberately the pessimistic one. Across five placement seeds the spread is 83.68 to
+          90.79 MHz, and the quoted number is the lowest, because picking the best of five would be choosing a
+          number for being flattering. Constraining the clock at 12, 100 and 150 MHz returns 83.68 MHz every
+          time, so the router is not simply stopping once it clears an easy target. The practical use of the
+          spread is as a noise floor: any later change claiming to improve Fmax has to beat 8% of placement luck
+          first.
+        </p>
+        <p>
+          Every number here is a committed report file that a single script regenerates, and the reasoning is
+          written up as a decision record in the repository.
         </p>
       </div>
     </div>
@@ -114,6 +162,11 @@
           reasons that have nothing to do with the design.
         </p>
         <p>
+          Against the fixed-point reference the RTL is <b>bit-exact</b>, with no tolerance allowed on that
+          comparison: it matches or the test fails. That is the floor any RTL testbench should clear rather than
+          a result, which is why it sits here and not in the numbers above.
+        </p>
+        <p>
           New testbenches are mutation-tested: I break the RTL on purpose and the suite has to catch it. Six
           passing tests say nothing about whether they are capable of failing. CI runs the suite on the same
           pinned toolchain as my local setup, on every pull request into the integration branches.
@@ -127,10 +180,10 @@
       <div class="callout">
         <div class="prose">
           <ul>
-            <li><b>Simulation only.</b> Place and route has not run, so maximum clock frequency is unmeasured and there is no wall-clock number. Cycles per point is an architectural comparison, not a speed claim.</li>
-            <li><b>No hardware.</b> Nothing has run on an FPGA. Bring-up is planned for summer 2027.</li>
+            <li><b>Post-route estimates, not silicon.</b> 83.68 MHz comes from nextpnr's timing model, and pad placement is whatever the tool chose, since no board has been bought and inventing ball numbers would not be reproducible anyway. Nothing has run on an FPGA. Bring-up is planned for summer 2027.</li>
             <li><b>The image filter benchmark is not measured.</b> It is wired up as a second workload through im2col, with no results yet.</li>
-            <li><b>No microcontroller baseline yet.</b> The comparison against the same transform in C on a Cortex-M4 is the point of the project and it has not been run.</li>
+            <li><b>The data path is not designed.</b> 2.50 cycles per point is compute alone, so the 36x is a ceiling rather than a result: if moving a point costs more than transforming it, the offload is not worth making. Place and route hints at how tight this gets, with 167 of the 197 available pads already used at DATA_W=16, so the interface cannot simply be made wider.</li>
+            <li><b>No power figure, on either side.</b> An ECP5 draws considerably more than a Cortex-M4 does working, so energy per transform could be worse even where latency is better. For an offload meant to sit in an embedded system that matters, and nothing here measures it.</li>
           </ul>
         </div>
       </div>
