@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colony Counting Instrument · Mikey Birmingham</title>
+  <meta name="description" content="A camera-based bacterial colony counter blind-validated on 250 synthetic plates. Published 0.869 F1, found a defect in my own pipeline, corrected it to 0.918, then showed most of the remaining error came from the test plates rather than the method." />
+  <link rel="canonical" href="https://hmbirmingham.me/projects/colony-counter/" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230071e3'/><text x='32' y='44' font-family='-apple-system,Helvetica,sans-serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'>MB</text></svg>" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://hmbirmingham.me/projects/colony-counter/" />
+  <meta property="og:title" content="Colony Counting Instrument · Ryberg Lab" />
+  <meta property="og:description" content="Blind-validated at 0.918 F1 on 250 synthetic plates. How I found a defect in my own pipeline, corrected a published claim, and separated the method's errors from the test plates' errors." />
+  <link rel="stylesheet" href="../../assets/site.css" />
+</head>
+<body class="doc">
+
+  <div class="topbar">
+    <a class="back" href="../../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Portfolio
+    </a>
+    <div class="topbar-actions">
+      <a class="tb-btn" href="validation-memo/">Validation memo</a>
+      <a class="tb-btn" href="https://github.com/hmbirmingham/imaging-system" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+        Source
+      </a>
+    </div>
+  </div>
+
+  <div class="page">
+    <p class="page-eyebrow">Ryberg Lab, UConn · CAPS Research Scholar</p>
+    <h1 class="page-title">Colony Counting<br>Instrument.</h1>
+    <p class="page-lead">
+      Counting bacterial colonies on agar is a routine measurement that is still mostly done by hand, slowly and
+      inconsistently. I am the lead developer of an instrument that photographs a backlit plate inside a fixed
+      chamber and counts the colonies automatically on a Raspberry Pi 5: the chamber, the power board, the
+      embedded software and the computer vision pipeline. It is <b>blind-validated at 0.918 F1</b> on synthetic
+      plates, and every number below is from code in my repository.
+    </p>
+
+    <div class="page-tags">
+      <span class="tech-tag">Python</span>
+      <span class="tech-tag">OpenCV</span>
+      <span class="tech-tag">Raspberry Pi 5</span>
+      <span class="tech-tag">Flask</span>
+      <span class="tech-tag">KiCad</span>
+      <span class="tech-tag">CadQuery</span>
+      <span class="tech-tag">NumPy</span>
+    </div>
+
+    <div class="chips">
+      <div class="chip"><div class="chip-v">0.918</div><div class="chip-k">pooled F1, target 0.90</div></div>
+      <div class="chip"><div class="chip-v">0.966</div><div class="chip-k">F1 with realistic contact</div></div>
+      <div class="chip"><div class="chip-v">0.995</div><div class="chip-k">precision, 41 false colonies</div></div>
+      <div class="chip"><div class="chip-v">250</div><div class="chip-k">blind-scored plates</div></div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">What happened</div>
+      <h2>I published a result, then found I was wrong twice.</h2>
+      <div class="prose">
+        <p>
+          In September 2026 I presented this system's architecture at the
+          <a href="https://2026umbcmcnairresearchcon.sched.com/event/2VBNF" target="_blank" rel="noopener">34th Annual
+          UMBC McNair and Undergraduate Research National Conference</a>, and afterward published a validation
+          summary reporting <b>F1 0.869</b> across 250 blind plates, with perfect precision of 1.000 and three of
+          five test conditions passing. I concluded that the remaining errors were the built-in limit of the
+          watershed algorithm on deeply overlapping colonies, and that further gains would need a different
+          approach entirely.
+        </p>
+        <p>
+          Both of those conclusions were wrong, and I found it by instrumenting my own failures rather than by
+          guessing. Perfect precision turned out to be partly an artifact of a defect that was stopping the
+          pipeline from splitting anything. The watershed limit was real, but it was one of three causes and not
+          the largest. Fixing the largest moved F1 to <b>0.918</b>, clearing the target, and cost me the perfect
+          precision I had reported. I issued a corrected memo on 13 October 2026 that shows both sets of figures
+          side by side.
+        </p>
+        <p>
+          A second experiment, with its pass criterion written down in advance, then showed that most of the error
+          that remained was not in the method at all. It was in how my own test plates drew touching colonies.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">Finding the defect</div>
+      <h2>1,320 regions became 1,110 outlines.</h2>
+      <div class="prose">
+        <p>
+          If deep overlap were the whole story, colonies with a clear dip between them should still have been
+          separated. I checked that two ways. First I traced where every missed colony was lost: <b>84.0%</b> of
+          misses on the crowded plates and <b>79.0%</b> on the touching plates were sitting inside a region that
+          had been counted as a single colony. The pipeline was not filtering them out, it was failing to split
+          them. Second, I sorted overlapping pairs by how separable they should be, and of the 57 isolated pairs
+          with a dip of 2 pixels or more, which watershed separates easily, the pipeline split <b>none</b>.
+        </p>
+        <p>
+          That gap between prediction and result is what told me it was a defect rather than a limit. Following
+          those pairs step by step, each one had two peaks and two watershed regions, and then one outline. The
+          loss was in a single step: the pipeline drew every watershed region into one mask and traced outlines on
+          that mask once. Watershed separates neighbouring regions with a boundary one pixel wide, and the outline
+          tracer treats pixels touching only at a corner as connected, so two correctly separated regions meeting
+          diagonally across that line were traced as one colony. Counting the same mask both ways on the touching
+          condition confirmed it: <b>1,320 watershed regions, 1,110 outlines</b>. Over 200 correct splits lost on
+          that condition alone.
+        </p>
+        <p>
+          The fix traces one outline per watershed region. Pooled F1 went from 0.869 to <b>0.918</b>, the crowded
+          condition passed for the first time, and the worst single plate went from 10 of 29 colonies found to 22.
+          Precision fell from 1.000 to <b>0.995</b>, which is 41 false colonies against 7,683 correct ones, and 30
+          of those 41 are on the irregular-shapes condition where watershed sometimes splits one jagged colony in
+          two. Before the fix, the same defect had been merging those pieces back together and hiding the error.
+        </p>
+        <h3>Where the limit actually binds</h3>
+        <p>
+          I worked out the condition under which the distance map can separate two overlapping circular colonies
+          at all, and sorted every overlapping pair in the two failing conditions by it. The class that genuinely
+          cannot be separated, where the smaller colony has no peak of its own, stays at 0 split out of 317 both
+          before and after the fix: that is the real limit, and it is unchanged. The classes that were always
+          separable went from 1 of 114 and 0 of 57 to 109 of 114 and 55 of 57, so <b>96%</b> of the pairs that
+          should have split now do.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">Testing the test</div>
+      <h2>Most of what was left was my generator, not my method.</h2>
+      <div class="prose">
+        <p>
+          The separability rule pointed back at my own test plate generator, which had been placing touching
+          colonies with their centres pulled in by 30% to 70% of their combined radii. That is deep overlap, not
+          contact. Adding each colony's visible fraction to the ground truth showed that <b>3.21%</b> of true
+          colonies on the touching condition had 0% of their area visible, leaving nothing in the image for any
+          method to find.
+        </p>
+        <p>
+          So I generated 400 new plates in four steps, holding colony count and touching rate fixed and changing
+          only how contact was drawn, from deep overlap through edge-to-edge contact, a visible seam, and then
+          shading, blur and camera noise. <b>I wrote the pass criterion down before running any of it:</b> F1 at
+          least 0.90 on both of the most realistic sets, or failing that, at least 80% of misses being colonies
+          under 25% visible, or else the method has a real weakness and the step where F1 drops identifies it.
+        </p>
+        <p>
+          The method met the criterion. F1 was <b>0.966</b> at touching-condition colony counts and <b>0.968</b>
+          at crowded-condition counts. The deep-overlap controls reproduced my earlier numbers to within 0.007,
+          which is what makes the comparison trustworthy. Almost all of the improvement came from the single step
+          between deep overlap and edge-to-edge contact; the seam, shading, blur and noise left F1 essentially
+          unchanged.
+        </p>
+        <p>
+          That matters for what gets built next. If colonies on our media meet edge to edge rather than overlap
+          deeply, a correctly implemented watershed may be enough for most plates, and outline splitting or a
+          trained detector becomes a targeted addition for crowded clusters rather than a rewrite. Real plates
+          will decide it.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">How I validated it</div>
+      <h2>Blind, and scored by position rather than by count.</h2>
+      <div class="prose">
+        <p>
+          I generated 250 plates across five held-out conditions, 50 each, with each condition pushing one
+          property well past the range I developed against: crowding, share of colonies touching, backlight
+          hotspot strength, size spread, and edge roughness. The detection function was called with only the
+          image path. Ground truth was loaded strictly afterward, and only to score what the pipeline had already
+          returned. That ordering is what makes the validation blind.
+        </p>
+        <p>
+          Scoring matched each detection to at most one true colony by nearest centre, gated at 1.5 times the true
+          colony's radius, and pooled matches, misses and false detections across all 50 plates of a condition
+          before computing precision, recall and F1. I scored by position rather than by total count because a
+          missed colony and a false one cancel out in a total and the plate looks perfect. That choice is what
+          made the defect above findable: it could not have been diagnosed from total counts, which is how most
+          published colony counter evaluations report. The 0.90 target per condition was fixed before the first
+          run, and rerunning gives identical numbers.
+        </p>
+        <p><a href="validation-memo/">Read the full validation memo</a>, including the condition that still misses target and why.</p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">The system</div>
+      <h2>Chamber, power electronics, pipeline.</h2>
+      <div class="prose">
+        <h3>Imaging chamber</h3>
+        <p>
+          A 3D-printed stack of matte black parts designed in CadQuery, so every dimension regenerates from a
+          short list of parameters. Printed alignment pins at every joint let it assemble only one way, which
+          fixes the camera-to-plate distance and with it the pixel-to-millimetre scale, so every image is taken
+          the same way. A 94 mm plate fills the frame with a margin at about <b>8.9 pixels per millimetre</b> at
+          the current 1280 by 960 capture. The chamber is assembled.
+        </p>
+        <h3>Power electronics</h3>
+        <p>
+          A KiCad board designed to take 12 V to the 5 V the Pi needs, switch the LED under the Pi's control, and
+          report current draw back. Rev A was manufactured and delivered in October. Before assembling it I
+          checked the fab files against the design, found errors that would have stopped it working, and wrote a
+          script that verifies 15 required connections directly from the manufacturing files. <b>Rev A passes 2
+          of 15.</b> Rev B has to pass all 15 and be reviewed before I order it. Because the board is not needed
+          to take images, I designed the chamber to run without it, so imaging does not wait on the board. LED
+          brightness is set by a manual dial today.
+        </p>
+        <h3>Counting pipeline</h3>
+        <p>
+          One plate image in, each colony's position, area and shape out, with flags on anything unusual. The
+          plate edge is located and excluded and the millimetre scale set from the plate's known size; a heavily
+          blurred copy is subtracted to flatten uneven backlight; a brightness threshold produces a colony mask;
+          the distance map is computed and watershed grows one region per peak to split touching colonies; each
+          region's outline is traced and filtered on size and roundness; and colonies more than 2.5 standard
+          deviations from the rest of their own plate in size or shape are flagged, along with any colony touching
+          a neighbour. Organism and medium differences stay out of the pipeline itself and enter through a profile
+          store covering <b>39 organisms and 11 media types</b>, so the method is identical for every plate.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">What is not done</div>
+      <h2>Where this stops.</h2>
+      <div class="callout">
+        <div class="prose">
+          <ul>
+            <li><b>Synthetic plates only.</b> No real plate contributes to any number on this page. Real-plate imaging begins at the end of this semester, now that the chamber is finished.</li>
+            <li><b>The contact assumption is untested.</b> The 0.966 result assumes colonies meet edge to edge. If colonies on our media flatten against each other or stop short instead, these numbers change.</li>
+            <li><b>No organism or medium validation.</b> This validates the method, not any organism. None of the 39 organism profiles has been validated on real plates, and that work starts Spring 2027.</li>
+            <li><b>The machine learning layer is untrained.</b> There are no labelled real colonies to train it on. Flagging today is geometric only, and at F1 0.405 it is the weakest step in the pipeline. I have deliberately not tuned it, because tuning it now would only fit it to my generator.</li>
+            <li><b>A known size limit.</b> On the mixed-sizes condition, 120 of 121 missed colonies were single colonies above the fixed 20.0 mm² limit and rejected outright. The profile store already records an expected size range; using it in place of the fixed limit is the right fix and I have not made it yet.</li>
+            <li><b>No uncertainty estimates.</b> Results are single values over 50 plates per condition, with no confidence intervals. Several pipeline settings are still in pixels rather than millimetres, so they need converting before the capture resolution changes.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="page-foot">
+      Full pipeline is open source at <a href="https://github.com/hmbirmingham/imaging-system" target="_blank" rel="noopener">github.com/hmbirmingham/imaging-system</a>.
+      Advised by Dr. Eric Ryberg, Department of Allied Health Sciences, University of Connecticut.
+    </p>
+  </div>
+
+</body>
+</html>

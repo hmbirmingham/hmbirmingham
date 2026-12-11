@@ -15,418 +15,7 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Mikey Birmingham · Embedded instrumentation and firmware" />
   <meta name="twitter:description" content="Hynes “Mikey” Birmingham: biomedical engineering and computer science at UConn, CAPS Research Scholar in the Ryberg Lab. Embedded instrumentation, bare-metal firmware and computer vision, each with its measured results and its limits stated." />
-  <style>
-    :root {
-      --bg: #f5f5f7;
-      --surface: rgba(255,255,255,0.72);
-      --surface-solid: #ffffff;
-      --border: rgba(0,0,0,0.08);
-      --text-primary: #1d1d1f;
-      --text-secondary: #6e6e73;
-      --text-tertiary: #a1a1a6;
-      --accent: #0071e3;
-      --accent-hover: #0077ed;
-      --sidebar-w: 240px;
-      --radius: 18px;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #000000;
-        --surface: rgba(28,28,30,0.85);
-        --surface-solid: #1c1c1e;
-        --border: rgba(255,255,255,0.10);
-        --text-primary: #f5f5f7;
-        --text-secondary: #a1a1a6;
-        --text-tertiary: #6e6e73;
-        --accent: #2997ff;
-        --accent-hover: #409cff;
-      }
-    }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--text-primary);
-      min-height: 100vh;
-      display: flex;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ── SIDEBAR ── */
-    nav {
-      position: fixed; top: 0; left: 0;
-      width: var(--sidebar-w); height: 100vh;
-      display: flex; flex-direction: column;
-      padding: 48px 24px;
-      background: var(--surface);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-right: 1px solid var(--border);
-      z-index: 300;
-      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
-    }
-    .nav-logo { font-size: 17px; font-weight: 700; letter-spacing: -0.5px; color: var(--text-primary); margin-bottom: 8px; }
-    .nav-tagline { font-size: 12px; color: var(--text-tertiary); margin-bottom: 48px; }
-    .nav-links { list-style: none; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-    .nav-links a {
-      display: flex; align-items: center; gap: 10px;
-      padding: 9px 12px; border-radius: 10px;
-      text-decoration: none; font-size: 14px; font-weight: 500;
-      color: var(--text-secondary);
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .nav-links a:hover, .nav-links a.active { background: rgba(0,113,227,0.10); color: var(--accent); }
-    .nav-links a .icon { width: 20px; height: 20px; opacity: 0.7; flex-shrink: 0; }
-    .nav-footer { font-size: 11px; color: var(--text-tertiary); }
-    .nav-footer a { color: var(--accent); text-decoration: none; }
-
-    /* ── MOBILE TOP BAR ── */
-    .mobile-bar {
-      display: none;
-      position: fixed; top: 0; left: 0; right: 0; height: 56px;
-      z-index: 250;
-      background: var(--surface);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--border);
-      align-items: center; justify-content: space-between;
-      padding: 0 20px;
-    }
-    .mobile-bar-title { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
-    .hamburger {
-      width: 36px; height: 36px; border: none; background: none;
-      cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 5px;
-      border-radius: 8px; padding: 0;
-    }
-    .hamburger span {
-      display: block; width: 22px; height: 2px;
-      background: var(--text-primary); border-radius: 2px;
-      transition: transform 0.22s ease, opacity 0.22s ease;
-    }
-    body.nav-open .hamburger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-    body.nav-open .hamburger span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-    body.nav-open .hamburger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-    /* ── NAV OVERLAY (mobile) ── */
-    .nav-overlay {
-      position: fixed; inset: 0; z-index: 200;
-      background: rgba(0,0,0,0.35);
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-    body.nav-open .nav-overlay { opacity: 1; pointer-events: all; }
-
-    /* ── MAIN ── */
-    main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; }
-    section {
-      min-height: 100vh; padding: 80px 64px;
-      display: flex; flex-direction: column; justify-content: center;
-      border-bottom: 1px solid var(--border);
-    }
-    section:last-child { border-bottom: none; }
-
-    /* ── HERO ── */
-    #about { background: linear-gradient(160deg, var(--bg) 0%, var(--surface-solid) 100%); }
-    .hero-eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; }
-    .hero-name { font-size: clamp(48px, 6vw, 80px); font-weight: 700; letter-spacing: -2.5px; line-height: 1.0; color: var(--text-primary); margin-bottom: 24px; }
-    .hero-desc { font-size: 20px; font-weight: 400; line-height: 1.6; color: var(--text-secondary); max-width: 520px; margin-bottom: 40px; }
-    .hero-cta {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 14px 28px; background: var(--accent); color: white;
-      font-size: 15px; font-weight: 600; border-radius: 980px;
-      text-decoration: none; transition: background 0.2s ease, transform 0.15s ease;
-    }
-    .hero-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
-    .hero-ctas { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .hero-stack {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      margin-bottom: 28px;
-    }
-    .hero-stack-layer {
-      font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
-      color: var(--text-tertiary);
-    }
-    .hero-stack-sep {
-      font-size: 10px; color: var(--border);
-      user-select: none;
-    }
-    .hero-cta-ghost {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 14px 28px; background: transparent; color: var(--text-primary);
-      font-size: 15px; font-weight: 600; border-radius: 980px;
-      text-decoration: none; transition: background 0.2s ease, transform 0.15s ease;
-      border: 1.5px solid var(--border);
-    }
-    .hero-cta-ghost:hover { background: rgba(0,0,0,0.04); transform: translateY(-1px); }
-    @media (prefers-color-scheme: dark) {
-      .hero-cta-ghost { border-color: rgba(255,255,255,0.15); }
-      .hero-cta-ghost:hover { background: rgba(255,255,255,0.06); }
-    }
-
-    /* ── SECTION HEADERS ── */
-    .section-eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
-    .section-title { font-size: clamp(34px, 4vw, 52px); font-weight: 700; letter-spacing: -1.5px; line-height: 1.05; color: var(--text-primary); margin-bottom: 16px; }
-    .section-sub { font-size: 17px; color: var(--text-secondary); margin-bottom: 52px; max-width: 560px; }
-
-    /* ── PROJECTS ── */
-    #projects { background: var(--surface-solid); }
-    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
-
-    .project-card {
-      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 32px; display: flex; flex-direction: column; gap: 18px;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-      position: relative; overflow: hidden;
-      cursor: pointer;
-    }
-    .project-card::before {
-      content: ''; position: absolute; inset: 0; border-radius: var(--radius);
-      background: linear-gradient(135deg, rgba(0,113,227,0.04) 0%, transparent 60%);
-      opacity: 0; transition: opacity 0.2s ease;
-    }
-    .project-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.10); border-color: rgba(0,113,227,0.2); }
-    .project-card:hover::before { opacity: 1; }
-    .project-card:focus-visible {
-      outline: 2px solid var(--accent); outline-offset: 3px;
-      transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.10);
-    }
-    .project-card:focus-visible::before { opacity: 1; }
-
-    /* expand hint */
-    .expand-hint {
-      position: absolute; top: 16px; right: 16px;
-      font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
-      color: var(--text-tertiary); opacity: 0;
-      transition: opacity 0.2s ease;
-      display: flex; align-items: center; gap: 4px;
-    }
-    .expand-hint svg { width: 10px; height: 10px; }
-    .project-card:hover .expand-hint { opacity: 1; }
-
-    .project-icon {
-      width: 48px; height: 48px; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .project-icon svg { width: 24px; height: 24px; }
-
-    .project-title { font-size: 18px; font-weight: 700; letter-spacing: -0.4px; color: var(--text-primary); line-height: 1.3; }
-    .project-desc { font-size: 13.5px; line-height: 1.7; color: var(--text-secondary); flex: 1;
-      display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
-    }
-
-    .tech-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tech-tag {
-      font-size: 11px; font-weight: 500;
-      padding: 4px 10px; border-radius: 980px;
-      background: rgba(0,113,227,0.08); color: var(--accent);
-      border: 1px solid rgba(0,113,227,0.15);
-      white-space: nowrap;
-    }
-    @media (prefers-color-scheme: dark) {
-      .tech-tag { background: rgba(41,151,255,0.1); border-color: rgba(41,151,255,0.2); }
-    }
-
-    .project-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding-top: 2px; }
-
-    .btn {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 10px 18px; border-radius: 980px;
-      font-size: 13px; font-weight: 600; text-decoration: none;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-      white-space: nowrap; cursor: pointer; border: none;
-    }
-    .btn svg { width: 13px; height: 13px; flex-shrink: 0; }
-    .btn-github {
-      background: rgba(0,0,0,0.06); color: var(--text-primary);
-      border: 1px solid var(--border);
-    }
-    .btn-github:hover { transform: translateY(-1px); opacity: 0.85; }
-    .btn-demo-disabled {
-      background: transparent; color: var(--text-tertiary);
-      border: 1px solid var(--border);
-      cursor: not-allowed; opacity: 0.55;
-    }
-    .btn-demo {
-      background: var(--accent); color: white;
-    }
-    .btn-demo:hover { transform: translateY(-1px); opacity: 0.9; }
-    @media (prefers-color-scheme: dark) {
-      .btn-github { background: rgba(255,255,255,0.08); }
-    }
-
-    /* ── PROJECT MODAL ── */
-    .modal-overlay {
-      position: fixed; inset: 0; z-index: 500;
-      background: rgba(0,0,0,0.45);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      display: flex; align-items: center; justify-content: center;
-      padding: 24px;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-    .modal-overlay.open { opacity: 1; pointer-events: all; }
-
-    .modal {
-      background: var(--surface-solid);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 44px 48px;
-      max-width: 620px; width: 100%;
-      max-height: 88vh; overflow-y: auto;
-      position: relative;
-      transform: scale(0.93) translateY(16px);
-      transition: transform 0.32s cubic-bezier(0.34, 1.4, 0.64, 1);
-      display: flex; flex-direction: column; gap: 22px;
-      scrollbar-width: thin;
-    }
-    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
-
-    .modal-metrics { display: flex; gap: 10px; flex-wrap: wrap; }
-    .modal-metric {
-      flex: 1; min-width: 76px;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 16px; display: flex; flex-direction: column; gap: 3px;
-    }
-    .modal-metric-value {
-      font-size: 21px; font-weight: 700; letter-spacing: -0.5px;
-      color: var(--text-primary); line-height: 1.1;
-    }
-    .modal-metric-label {
-      font-size: 10px; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.5px; color: var(--text-tertiary);
-    }
-    .modal-body { display: flex; flex-direction: column; gap: 18px; }
-
-    .modal-close {
-      position: absolute; top: 18px; right: 18px;
-      width: 30px; height: 30px; border-radius: 50%;
-      background: rgba(0,0,0,0.07); border: none; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      color: var(--text-secondary); font-size: 15px; line-height: 1;
-      transition: background 0.15s ease;
-    }
-    .modal-close:hover { background: rgba(0,0,0,0.13); }
-    @media (prefers-color-scheme: dark) {
-      .modal-close { background: rgba(255,255,255,0.08); }
-      .modal-close:hover { background: rgba(255,255,255,0.14); }
-    }
-
-    .modal-header { display: flex; align-items: center; gap: 18px; }
-    .modal-title { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; color: var(--text-primary); line-height: 1.2; }
-    .modal-desc { font-size: 15px; line-height: 1.75; color: var(--text-secondary); }
-    .modal-section-label {
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 1px; color: var(--text-tertiary); margin-bottom: 10px;
-    }
-    .modal-divider { height: 1px; background: var(--border); }
-
-    /* ── SKILLS ── */
-    #skills { background: var(--bg); }
-    .skills-layout { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; max-width: 900px; }
-
-    .skill-group {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 24px 28px; display: flex; flex-direction: column; gap: 14px;
-    }
-    .skill-group-title {
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 1px; color: var(--text-tertiary); padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .skill-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-    .skill-name { font-size: 13.5px; font-weight: 500; color: var(--text-primary); flex: 1; line-height: 1.4; }
-    .proj-tags { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
-    .proj-tag {
-      font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 980px;
-      white-space: nowrap; letter-spacing: 0.2px;
-    }
-    .tag-colony  { background: rgba(48,209,88,0.12);  color: #30d158; }
-    .tag-stm32   { background: rgba(191,90,242,0.12); color: #bf5af2; }
-    .tag-pk      { background: rgba(255,159,10,0.12); color: #ff9f0a; }
-    .tag-focus   { background: rgba(10,132,255,0.12); color: #0a84ff; }
-    .tag-all     { background: rgba(0,113,227,0.10);  color: var(--accent); }
-    .tag-soon    { background: rgba(0,0,0,0.05); color: var(--text-tertiary); }
-    .tag-matrix  { background: rgba(90,200,250,0.14); color: #0a84ff; }
-    .tag-scope   { background: rgba(255,159,10,0.14); color: #ff9f0a; }
-    .tag-wip     { background: rgba(255,159,10,0.14); color: #ff9f0a; }
-    @media (prefers-color-scheme: dark) {
-      .tag-soon { background: rgba(255,255,255,0.07); }
-    }
-
-    /* ── CONTACT ── */
-    #contact { background: var(--surface-solid); }
-    .contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; max-width: 640px; }
-    .contact-card {
-      display: flex; align-items: center; gap: 16px; padding: 20px 24px;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
-      text-decoration: none; color: var(--text-primary);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .contact-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
-    .contact-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .contact-icon svg { width: 20px; height: 20px; }
-    .contact-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-tertiary); margin-bottom: 2px; }
-    .contact-value { font-size: 14px; font-weight: 600; color: var(--text-primary); }
-
-    /* ── RESUME ── */
-    #resume { background: var(--surface-solid); }
-    .resume-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-    .resume-tab { padding: 9px 18px; border-radius: 980px; border: 1px solid var(--border); background: var(--bg); color: var(--text-secondary); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
-    .resume-tab:hover { color: var(--text-primary); }
-    .resume-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .resume-viewer { width: 100%; max-width: 900px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 14px 40px rgba(0,0,0,0.10); }
-    .resume-viewer iframe { width: 100%; height: 1000px; border: 0; display: block; background: #fff; }
-    .resume-bar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 16px; max-width: 900px; }
-    .resume-word2 { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-decoration: none; }
-    .resume-word2:hover { color: var(--accent); }
-
-    /* ── SCROLL ANIMATION ── */
-    .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
-    .fade-up.visible { opacity: 1; transform: translateY(0); }
-    /* ── MOTION + JS FALLBACKS ── */
-    @media (prefers-reduced-motion: reduce) {
-      .fade-up { opacity: 1; transform: none; transition: none; }
-    }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 768px) {
-      :root { --sidebar-w: 0px; }
-      .mobile-bar { display: flex; }
-      nav {
-        transform: translateX(-260px);
-        width: 260px;
-        padding-top: 72px;
-      }
-      body.nav-open nav { transform: translateX(0); }
-      main { margin-left: 0; padding-top: 56px; }
-      section { padding: 52px 20px; min-height: auto; }
-      .projects-grid { grid-template-columns: 1fr; gap: 16px; }
-      .skills-layout { grid-template-columns: 1fr; max-width: 100%; }
-      .contact-grid { grid-template-columns: 1fr; max-width: 100%; }
-      .hero-name { letter-spacing: -1.5px; }
-      .hero-desc { font-size: 17px; }
-      .section-title { letter-spacing: -1px; }
-      .section-sub { font-size: 15px; margin-bottom: 36px; }
-      .modal-overlay { padding: 0; align-items: flex-end; }
-      .modal {
-        border-radius: 24px 24px 0 0; max-height: 92vh;
-        padding: 32px 24px 40px;
-        transform: translateY(40px);
-      }
-      .modal-overlay.open .modal { transform: translateY(0); }
-      .project-card { padding: 24px; }
-      .expand-hint { display: none; }
-      .resume-viewer iframe { height: 520px; }
-    }
-    @media (max-width: 480px) {
-      section { padding: 44px 16px; }
-      .hero-name { font-size: 44px; }
-    }
-  </style>
+  <link rel="stylesheet" href="assets/site.css" />
   <noscript><style>.fade-up { opacity: 1 !important; transform: none !important; }</style></noscript>
 </head>
 <body>
@@ -483,26 +72,6 @@
     </div>
   </nav>
 
-  <!-- PROJECT MODAL -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
-      <div class="modal-header">
-        <div id="modalIcon"></div>
-        <h2 class="modal-title" id="modalTitle"></h2>
-      </div>
-      <div class="modal-metrics" id="modalMetrics"></div>
-      <div class="modal-divider" id="modalMetricsDivider"></div>
-      <div class="modal-body" id="modalBody"></div>
-      <div>
-        <div class="modal-section-label">Technologies</div>
-        <div class="tech-tags" id="modalTags"></div>
-      </div>
-      <div class="modal-divider"></div>
-      <div class="project-actions" id="modalActions"></div>
-    </div>
-  </div>
-
   <!-- MAIN -->
   <main>
 
@@ -549,74 +118,27 @@
 
       <div class="projects-grid fade-up" style="transition-delay:0.1s">
 
-        <!-- PROJECT 1: Hardware Matrix Accelerator -->
-        <div class="project-card" data-project="matrix">
-          <span class="expand-hint">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-            Expand
-          </span>
-          <div class="project-icon" style="background: linear-gradient(135deg, #0071e3, #5ac8fa)">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <!-- FEATURED: colony counting instrument -->
+        <a class="project-card featured" href="projects/colony-counter/">
+          <div class="card-head">
+            <div class="project-icon" style="background: linear-gradient(135deg, #30d158, #0071e3)">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="3"/></svg>
+            </div>
+            <span class="card-lab">Ryberg Lab · CAPS Research Scholar</span>
           </div>
-          <div class="project-title">Hardware Matrix Accelerator</div>
-          <div class="project-desc">
-            Designed a 4x4 grid of multiply units in hardware, aimed at offloading the matrix math behind 3D point cloud transforms from a microcontroller; verified in cycle-accurate simulation.
+          <div>
+            <div class="project-title">Colony Counting Instrument</div>
+            <div class="project-desc">
+              A camera-based instrument that detects and counts bacterial colonies, blind-validated at 0.918 F1.
+              I am the lead developer of the imaging chamber, the power board, the Raspberry Pi 5 software and the
+              computer vision pipeline.
+            </div>
           </div>
-          <div class="tech-tags">
-            <span class="tech-tag">SystemVerilog</span>
-            <span class="tech-tag">Python</span>
-            <span class="tech-tag">cocotb</span>
-            <span class="tech-tag">Yosys</span>
-            <span class="tech-tag">GitHub Actions</span>
-          </div>
-          <div class="project-actions">
-            <a href="https://github.com/hmbirmingham/systolic-array" target="_blank" rel="noopener" class="btn btn-github" onclick="event.stopPropagation()">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
-              GitHub
-            </a>
-          </div>
-        </div>
-
-        <!-- PROJECT 2: STM32 -->
-        <div class="project-card" data-project="stm32">
-          <span class="expand-hint">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-            Expand
-          </span>
-          <div class="project-icon" style="background: linear-gradient(135deg, #bf5af2, #ff375f)">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="9" width="6" height="6" rx="1"/><rect x="16" y="9" width="6" height="6" rx="1"/><line x1="9" y1="5" x2="8" y2="5"/><line x1="15" y1="12" x2="16" y2="12"/><line x1="12" y1="8" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="16"/></svg>
-          </div>
-          <div class="project-title">STM32 Bare-Metal Drivers</div>
-          <div class="project-desc">
-            Wrote LED (GPIO) and serial communication (UART) drivers for an STM32 microcontroller from the chip manual, with no vendor libraries, and tested each one on hardware on its own.
-          </div>
-          <div class="tech-tags">
-            <span class="tech-tag">C</span>
-            <span class="tech-tag">ARM Cortex-M4</span>
-            <span class="tech-tag">STM32</span>
-            <span class="tech-tag">ARM GCC</span>
-            <span class="tech-tag">st-flash</span>
-          </div>
-          <div class="project-actions">
-            <a href="https://github.com/hmbirmingham/stm32-peripherals" target="_blank" rel="noopener" class="btn btn-github" onclick="event.stopPropagation()">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
-              GitHub
-            </a>
-          </div>
-        </div>
-
-        <!-- PROJECT 3: Colony counting instrument -->
-        <div class="project-card" data-project="colony">
-          <span class="expand-hint">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-            Expand
-          </span>
-          <div class="project-icon" style="background: linear-gradient(135deg, #30d158, #0071e3)">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="3"/></svg>
-          </div>
-          <div class="project-title">Colony Counting Instrument, Ryberg Lab</div>
-          <div class="project-desc">
-            Lead developer of a camera-based instrument that automatically detects and counts bacterial colonies, covering the custom power board, Raspberry Pi 5 software, and the computer vision pipeline.
+          <div class="chips">
+            <div class="chip"><div class="chip-v">0.918</div><div class="chip-k">pooled F1, target 0.90</div></div>
+            <div class="chip"><div class="chip-v">0.966</div><div class="chip-k">with realistic contact</div></div>
+            <div class="chip"><div class="chip-v">250</div><div class="chip-k">blind-scored plates</div></div>
+            <div class="chip"><div class="chip-v">2 / 15</div><div class="chip-k">board checks passing</div></div>
           </div>
           <div class="tech-tags">
             <span class="tech-tag">Python</span>
@@ -624,46 +146,75 @@
             <span class="tech-tag">Raspberry Pi 5</span>
             <span class="tech-tag">Flask</span>
             <span class="tech-tag">KiCad</span>
-            <span class="tech-tag">Linux</span>
+            <span class="tech-tag">CadQuery</span>
           </div>
-          <div class="project-actions">
-            <a href="https://github.com/hmbirmingham/imaging-system" target="_blank" rel="noopener" class="btn btn-github" onclick="event.stopPropagation()">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
-              GitHub
-            </a>
-            <a href="imaging-demo.html" class="btn btn-demo" onclick="event.stopPropagation()">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              View Results
-            </a>
-          </div>
-        </div>
+          <span class="go">Read the full project <svg class="go-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
 
-        <!-- PROJECT 4: Scope Studio -->
-        <div class="project-card" data-project="scope">
-          <span class="expand-hint">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-            Expand
-          </span>
+        <!-- Hardware matrix accelerator -->
+        <a class="project-card" href="projects/matrix-accelerator/">
+          <div class="project-icon" style="background: linear-gradient(135deg, #0071e3, #5ac8fa)">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </div>
+          <div class="project-title">Hardware Matrix Accelerator</div>
+          <div class="project-desc">
+            A 4x4 grid of multiply units in hardware, aimed at offloading the matrix math behind 3D point cloud
+            transforms from a microcontroller. Verified in cycle-accurate simulation.
+          </div>
+          <div class="chips">
+            <div class="chip"><div class="chip-v">2.5</div><div class="chip-k">clock cycles per point</div></div>
+            <div class="chip"><div class="chip-v">Bit-exact</div><div class="chip-k">vs fixed-point reference</div></div>
+          </div>
+          <div class="tech-tags">
+            <span class="tech-tag">SystemVerilog</span>
+            <span class="tech-tag">cocotb</span>
+            <span class="tech-tag">Yosys</span>
+          </div>
+          <span class="go">View project <svg class="go-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+
+        <!-- STM32 drivers -->
+        <a class="project-card" href="projects/stm32-drivers/">
+          <div class="project-icon" style="background: linear-gradient(135deg, #bf5af2, #ff375f)">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="9" width="6" height="6" rx="1"/><rect x="16" y="9" width="6" height="6" rx="1"/><line x1="9" y1="5" x2="8" y2="5"/><line x1="15" y1="12" x2="16" y2="12"/><line x1="12" y1="8" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="16"/></svg>
+          </div>
+          <div class="project-title">STM32 Bare-Metal Drivers</div>
+          <div class="project-desc">
+            LED (GPIO) and serial (UART) drivers for an STM32 written from the chip manual with no vendor
+            libraries, each tested on hardware on its own.
+          </div>
+          <div class="chips">
+            <div class="chip"><div class="chip-v">0.08%</div><div class="chip-k">baud error on hardware</div></div>
+            <div class="chip"><div class="chip-v">35</div><div class="chip-k">lines, no corruption</div></div>
+          </div>
+          <div class="tech-tags">
+            <span class="tech-tag">C</span>
+            <span class="tech-tag">ARM Cortex-M4</span>
+            <span class="tech-tag">ARM GCC</span>
+          </div>
+          <span class="go">View project <svg class="go-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+
+        <!-- Scope Studio -->
+        <a class="project-card" href="projects/scope-studio/">
           <div class="project-icon" style="background: linear-gradient(135deg, #ff9f0a, #ff375f)">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><line x1="8" y1="7.5" x2="10.5" y2="16"/><line x1="16" y1="7.5" x2="13.5" y2="16"/><line x1="8.5" y1="6" x2="15.5" y2="6"/></svg>
           </div>
           <div class="project-title">Scope Studio</div>
           <div class="project-desc">
-            Built the backend for an engineering knowledge search tool: it stores files and design decisions as a linked graph, pulls in GitHub repositories, and returns only the most relevant context for a question within a fixed size limit.
+            The backend for an engineering knowledge search tool: files and design decisions stored as a linked
+            graph, with retrieval that fits a question's context into a fixed size limit.
+          </div>
+          <div class="chips">
+            <div class="chip soft"><div class="chip-v">In progress</div><div class="chip-k">no benchmark results yet</div></div>
           </div>
           <div class="tech-tags">
             <span class="tech-tag">Node.js</span>
-            <span class="tech-tag">Express</span>
             <span class="tech-tag">PostgreSQL</span>
             <span class="tech-tag">pgvector</span>
           </div>
-          <div class="project-actions">
-            <a href="https://github.com/hmbirmingham/scope-studio" target="_blank" rel="noopener" class="btn btn-github" onclick="event.stopPropagation()">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
-              GitHub
-            </a>
-          </div>
-        </div>
+          <span class="go">View project <svg class="go-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
 
       </div>
     </section>
@@ -858,148 +409,6 @@
   </main>
 
   <script>
-    // ── PROJECT DATA ──
-    const projectData = {
-      matrix: {
-        metrics: [
-          { value: '2.5', label: 'clock cycles per point' },
-          { value: 'Bit-exact', label: 'vs the fixed-point reference' },
-          { value: '1.5 mm', label: 'RMS quantization error vs float' },
-        ],
-        sections: [
-          ['What I built', 'Designed a 4x4 grid of multiply units in hardware, aimed at offloading the matrix math behind 3D point cloud transforms from a microcontroller; verified in cycle-accurate simulation.'],
-          ['Results', 'Transforms each 3D point in 2.5 clock cycles. Every output is bit-exact against the fixed-point reference model, with no tolerance allowed on that comparison. The 1.5 mm RMS (4.54 mm worst case) is the cost of the fixed-point format itself, measured against a floating-point reference, and sits about 6x inside the 28.2 mm bound the format guarantees.'],
-          ['How I verified it', 'Proved the tests could catch failures by deliberately breaking the design, and set up automated testing that runs on every proposed change.'],
-          ['Not measured yet', 'Simulation only. Maximum clock speed, the image filter benchmark and the comparison against a Cortex-M4 are not measured yet.'],
-        ],
-      },
-      stm32: {
-        metrics: [
-          { value: '115,108', label: 'baud (target 115,200)' },
-          { value: '0.08%', label: 'baud error' },
-          { value: '35', label: 'lines, no corruption' },
-        ],
-        sections: [
-          ['What I built', 'Wrote LED (GPIO) and serial communication (UART) drivers for an STM32 microcontroller from the chip manual, with no vendor libraries, and tested each one on hardware on its own.'],
-          ['Results', 'Hit 115,108 baud against a 115,200 target (0.08% error); 35 lines transmitted with no corruption or dropped characters, and bad data sent at the wrong speed was rejected, never stored.'],
-          ['What I fixed', 'Traced a garbled-output bug to a wrong clock assumption and added a regression test so it cannot come back.'],
-          ['Not measured yet', 'There is no logic analyzer capture of the serial pin yet, so the bit timing is calculated from the baud rate, not measured.'],
-        ],
-      },
-      colony: {
-        metrics: [
-          { value: '0.918', label: 'F1 (target 0.90)' },
-          { value: '99.5%', label: 'detections correct' },
-          { value: '250', label: 'synthetic plates' },
-        ],
-        sections: [
-          ['What I built', 'Lead developer of a camera-based instrument that automatically detects and counts bacterial colonies, covering the custom power board, Raspberry Pi 5 software, and the computer vision pipeline.'],
-          ['How I tested it', 'Tested the vision pipeline blind on 250 synthetic plates it had never seen: 0.918 F1 against a 0.90 target, with 99.5% of detections correct.'],
-          ['What I fixed', 'Found and fixed a bug that was merging separate colonies (F1 0.869 to 0.918), and published a revised validation report showing both results.'],
-          ['Presented', 'Presented original research at the UMBC Undergraduate Research Conference, Sep 2026.'],
-          ['Not done yet', 'Every result so far is on synthetic plates; real agar plates come next. The machine learning anomaly classifier is not trained yet, and the power board needs a second revision before bring-up.'],
-        ],
-      },
-      scope: {
-        sections: [
-          ['What I built', 'Built the backend for an engineering knowledge search tool: it stores files and design decisions as a linked graph, pulls in GitHub repositories, and returns only the most relevant context for a question within a fixed size limit.'],
-          ['Not built yet', 'There is no working frontend, no model routing and no benchmark results yet.'],
-        ],
-      },
-    };
-
-    // ── MODAL LOGIC ──
-    const overlay = document.getElementById('modalOverlay');
-    const modal = document.getElementById('modal');
-    const modalClose = document.getElementById('modalClose');
-    const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    let lastFocused = null;
-
-    function openModal(card) {
-      const id = card.dataset.project;
-      const data = projectData[id];
-
-      document.getElementById('modalIcon').innerHTML = card.querySelector('.project-icon').outerHTML;
-      document.getElementById('modalTitle').textContent = card.querySelector('.project-title').textContent;
-
-      // metrics row
-      const metricsEl = document.getElementById('modalMetrics');
-      const dividerEl = document.getElementById('modalMetricsDivider');
-      if (data && data.metrics) {
-        metricsEl.innerHTML = data.metrics.map(m =>
-          `<div class="modal-metric"><div class="modal-metric-value">${m.value}</div><div class="modal-metric-label">${m.label}</div></div>`
-        ).join('');
-        metricsEl.style.display = '';
-        dividerEl.style.display = '';
-      } else {
-        metricsEl.style.display = 'none';
-        dividerEl.style.display = 'none';
-      }
-
-      // structured body or plain fallback
-      const bodyEl = document.getElementById('modalBody');
-      if (data && data.sections) {
-        bodyEl.innerHTML = data.sections.map(([label, text]) =>
-          `<div><div class="modal-section-label">${label}</div><p class="modal-desc">${text}</p></div>`
-        ).join('');
-      } else {
-        const fallback = data ? (data.fullDesc || '') : card.querySelector('.project-desc').textContent;
-        bodyEl.innerHTML = `<div><div class="modal-section-label">Overview</div><p class="modal-desc">${fallback}</p></div>`;
-      }
-
-      document.getElementById('modalTags').innerHTML = card.querySelector('.tech-tags').innerHTML;
-
-      const actionsClone = card.querySelector('.project-actions').cloneNode(true);
-      actionsClone.querySelectorAll('a, button').forEach(el => el.removeAttribute('onclick'));
-      document.getElementById('modalActions').innerHTML = actionsClone.innerHTML;
-
-      lastFocused = document.activeElement;
-      overlay.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      modalClose.focus();
-    }
-
-    function closeModal() {
-      overlay.classList.remove('open');
-      document.body.style.overflow = '';
-      if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
-      lastFocused = null;
-    }
-
-    document.querySelectorAll('.project-card').forEach(card => {
-      // Cards are the only way into the detail views, so they have to be
-      // reachable and operable from the keyboard, not just by mouse.
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-haspopup', 'dialog');
-      const title = card.querySelector('.project-title');
-      if (title) card.setAttribute('aria-label', title.textContent.trim() + ': open details');
-      card.addEventListener('click', () => openModal(card));
-      card.addEventListener('keydown', e => {
-        if (e.target !== card) return;              // let links inside the card behave normally
-        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-          e.preventDefault();
-          openModal(card);
-        }
-      });
-    });
-
-    modalClose.addEventListener('click', closeModal);
-    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
-    document.addEventListener('keydown', e => {
-      if (!overlay.classList.contains('open')) return;
-      if (e.key === 'Escape') { closeModal(); return; }
-      if (e.key !== 'Tab') return;
-      // Keep Tab inside the dialog while it is open.
-      const items = Array.prototype.slice
-        .call(modal.querySelectorAll(FOCUSABLE))
-        .filter(el => el.offsetParent !== null);
-      if (!items.length) return;
-      const first = items[0], last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    });
-
     // ── MOBILE NAV ──
     const hamburger = document.getElementById('hamburgerBtn');
     const navOverlay = document.getElementById('navOverlay');

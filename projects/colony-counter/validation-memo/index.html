@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blind Validation Memo · Colony Counter</title>
+  <meta name="description" content="Blind validation of an automated bacterial colony counter: 250 blind-scored synthetic plates, pooled F1 0.918, precision 0.995. Hynes Birmingham, Ryberg Lab, UConn." />
+  <link rel="canonical" href="https://hmbirmingham.me/projects/colony-counter/validation-memo/" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230071e3'/><text x='32' y='44' font-family='-apple-system,Helvetica,sans-serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'>MB</text></svg>" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://hmbirmingham.me/projects/colony-counter/validation-memo/" />
+  <meta property="og:title" content="Blind Validation of an Automated Colony Counter" />
+  <meta property="og:description" content="250 blind-scored synthetic plates, pooled F1 0.918, precision 0.995, and the condition that still misses target." />
+  <link rel="stylesheet" href="../../../assets/site.css" />
+</head>
+<body class="doc">
+
+  <div class="topbar">
+    <a class="back" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      Colony Counting Instrument
+    </a>
+    <div class="topbar-actions">
+      <a class="tb-btn" href="https://github.com/hmbirmingham/imaging-system" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+        Source
+      </a>
+      <a class="tb-btn solid" href="../../../assets/imaging/Colony_Counter_Blind_Validation_Memo.pdf" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download PDF
+      </a>
+    </div>
+  </div>
+
+  <div class="page">
+    <p class="page-eyebrow">Blind validation · Ryberg Lab, UConn</p>
+    <h1 class="page-title">Blind Validation of an Automated Colony Counter.</h1>
+    <p class="page-lead">
+      The system scored blind on 250 synthetic plates, with ground truth loaded only after detection returned. A
+      watershed bug found during the run was fixed and the set re-run; the memo documents the change. Pooled
+      <b>F1 0.918</b> (target 0.90), <b>precision 0.995</b>, and an <b>11.43%</b> mean count error, including the
+      set that still misses target and why.
+    </p>
+    <div class="callout">
+      <div class="work-label">Revision 1 · 13 Oct 2026</div>
+      <div class="prose">
+        <p>
+          A bug surfaced after this memo was published: contour extraction was discarding colony splits the
+          segmentation stage had already made correctly. Fixing it moved pooled F1 from 0.869 to 0.918, clearing
+          the target, and cost precision, which is no longer 1.000. The memo below is the revised version
+          throughout, with the superseded figures still shown as previous values.
+          <a href="../">The project page</a> explains how the bug was found.
+        </p>
+      </div>
+    </div>
+
+    <div class="paper">
+      <img src="../../../assets/imaging/memo_p1.png" alt="Blind validation memo, page 1" />
+      <img src="../../../assets/imaging/memo_p2.png" alt="Blind validation memo, page 2" loading="lazy" />
+      <img src="../../../assets/imaging/memo_p3.png" alt="Blind validation memo, page 3" loading="lazy" />
+      <img src="../../../assets/imaging/memo_p4.png" alt="Blind validation memo, page 4" loading="lazy" />
+      <img src="../../../assets/imaging/memo_p5.png" alt="Blind validation memo, page 5" loading="lazy" />
+    </div>
+
+    <p class="page-foot">
+      These pages are images of the memo. The
+      <a href="../../../assets/imaging/Colony_Counter_Blind_Validation_Memo.pdf">PDF</a> has selectable text.
+      Full pipeline is open source at
+      <a href="https://github.com/hmbirmingham/imaging-system" target="_blank" rel="noopener">github.com/hmbirmingham/imaging-system</a>.
+    </p>
+  </div>
+
+</body>
+</html>

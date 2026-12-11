@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scope Studio · Mikey Birmingham</title>
+  <meta name="description" content="The backend for an engineering knowledge search tool: files and design decisions stored as a linked graph, GitHub repository ingestion, and retrieval that fits a question's context into a fixed size limit. In progress, with no benchmark results yet." />
+  <link rel="canonical" href="https://hmbirmingham.me/projects/scope-studio/" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230071e3'/><text x='32' y='44' font-family='-apple-system,Helvetica,sans-serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'>MB</text></svg>" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://hmbirmingham.me/projects/scope-studio/" />
+  <meta property="og:title" content="Scope Studio" />
+  <meta property="og:description" content="A linked-graph backend for engineering knowledge search, with context-budgeted retrieval. In progress." />
+  <link rel="stylesheet" href="../../assets/site.css" />
+</head>
+<body class="doc">
+
+  <div class="topbar">
+    <a class="back" href="../../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Portfolio
+    </a>
+    <div class="topbar-actions">
+      <a class="tb-btn" href="https://github.com/hmbirmingham/scope-studio" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+        Source
+      </a>
+    </div>
+  </div>
+
+  <div class="page">
+    <p class="page-eyebrow">Software · Sep 2026 to present · In progress</p>
+    <h1 class="page-title">Scope Studio.</h1>
+    <p class="page-lead">
+      The backend for an engineering knowledge search tool. Files and design decisions are stored as a linked
+      graph rather than a flat pile of documents, GitHub repositories can be pulled in, and a question's context
+      is assembled to fit inside a fixed size limit. <b>This one is unfinished and listed as such.</b>
+    </p>
+
+    <div class="page-tags">
+      <span class="tech-tag">Node.js</span>
+      <span class="tech-tag">Express</span>
+      <span class="tech-tag">PostgreSQL</span>
+      <span class="tech-tag">pgvector</span>
+    </div>
+
+    <div class="chips">
+      <div class="chip soft"><div class="chip-v">In progress</div><div class="chip-k">no benchmark results yet</div></div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">What I built</div>
+      <h2>Retrieval against a budget.</h2>
+      <div class="prose">
+        <p>
+          The interesting constraint is the size limit. A question has a fixed amount of room for context, so
+          retrieval cannot simply return everything that matches: it has to decide what earns the space. Storing
+          files and design decisions as a linked graph rather than independent chunks is what makes that decision
+          possible, because a decision record can carry the files it touched along with it instead of surfacing
+          on its own with no context.
+        </p>
+        <p>
+          The backend covers the graph storage, the GitHub ingestion, and the retrieval that fits a question into
+          the budget. It is the same problem the rest of my work keeps running into from the other side: deciding
+          what a measurement is worth keeping, and what can be thrown away without losing the answer.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">What is not built</div>
+      <h2>Where this stops.</h2>
+      <div class="callout">
+        <div class="prose">
+          <ul>
+            <li><b>No working frontend.</b> The backend is reachable through its API only.</li>
+            <li><b>No model routing.</b> Planned, not written.</li>
+            <li><b>No benchmark results.</b> Retrieval quality is unmeasured, so there is no number on this page and will not be one until there is something real to report.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="page-foot">
+      Source is at <a href="https://github.com/hmbirmingham/scope-studio" target="_blank" rel="noopener">github.com/hmbirmingham/scope-studio</a>.
+    </p>
+  </div>
+
+</body>
+</html>
