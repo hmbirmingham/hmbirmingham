@@ -421,3 +421,65 @@
     }
 
     .doc { display: block; }
+
+    /* ─────────────────────────────────────────────
+       REPORT PAGE
+       Long-form academic document: headings, tables,
+       figures and references.
+       ───────────────────────────────────────────── */
+    .report { max-width: 780px; }
+    .doc-meta {
+      display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+      font-size: 14px; color: var(--text-secondary); margin-bottom: 22px;
+    }
+    .toc { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; margin: 28px 0 8px; background: var(--surface-solid); }
+    .toc ol { margin: 0; padding-left: 20px; }
+    .toc li { font-size: 15px; line-height: 1.9; color: var(--text-secondary); }
+    .toc a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .toc a:hover { text-decoration: underline; }
+
+    .report-body { margin-top: 10px; }
+    .report-body h1 {
+      font-size: 27px; font-weight: 700; letter-spacing: -0.7px; line-height: 1.2;
+      margin: 56px 0 14px; padding-top: 20px; border-top: 1px solid var(--border);
+      scroll-margin-top: 70px;
+    }
+    .report-body h2 { font-size: 19px; font-weight: 600; letter-spacing: -0.2px; margin: 30px 0 10px; }
+    .report-body p { font-size: 16.5px; line-height: 1.78; color: var(--text-secondary); margin-bottom: 15px; }
+    .report-body strong { color: var(--text-primary); font-weight: 600; }
+    .report-body ul { margin: 0 0 16px 22px; }
+    .report-body li { font-size: 16.5px; line-height: 1.75; color: var(--text-secondary); margin-bottom: 8px; }
+
+    .report-body figure { margin: 26px 0; }
+    .report-body figure img {
+      width: 100%; display: block; border: 1px solid var(--border);
+      border-radius: 12px; background: #fff;
+    }
+    .report-body figcaption { font-size: 14px; line-height: 1.6; color: var(--text-tertiary); margin-top: 10px; }
+
+    .table-wrap { overflow-x: auto; margin: 22px 0; -webkit-overflow-scrolling: touch; }
+    .report-body table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+    .report-body caption {
+      caption-side: top; text-align: left; font-size: 14px; font-weight: 600;
+      color: var(--text-primary); padding-bottom: 10px;
+    }
+    .report-body caption p { font-size: 14px; color: var(--text-primary); margin: 0; }
+    .report-body th {
+      text-align: left; font-weight: 600; font-size: 13px; color: var(--text-primary);
+      border-bottom: 1.5px solid var(--border); padding: 9px 12px 9px 0; vertical-align: bottom;
+    }
+    .report-body td {
+      padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border);
+      color: var(--text-secondary); vertical-align: top;
+    }
+    .report-body tr:last-child td { border-bottom: none; }
+
+    /* references read as a dense list, not body prose */
+    #references + p, .report-body h1#references ~ p {
+      font-size: 14.5px; line-height: 1.6; margin-bottom: 10px;
+    }
+
+    /* figures inside a project page */
+    .fig { margin: 24px 0 6px; }
+    .fig img { width: 100%; display: block; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    .fig figcaption { font-size: 13.5px; line-height: 1.6; color: var(--text-tertiary); margin-top: 10px; }
