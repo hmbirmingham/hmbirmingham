@@ -179,10 +179,12 @@
     <p class="hero-eyebrow">Results · Embedded Imaging</p>
     <h1 class="hero-title">Automated Bacterial<br>Colony Counter</h1>
     <p class="hero-sub">
-      An embedded imaging system for Raspberry Pi 5: an RP1 register-level PWM driver for the LED
-      illumination, and an OpenCV pipeline that segments and counts colonies, with a statistical anomaly
-      layer and an ML layer that activates once enough colonies are labelled. Below are the
-      blind-evaluation results; the memo has the full write-up.
+      An embedded imaging system for Raspberry Pi 5: a 3D-printed chamber that fixes the geometry
+      between light, plate and camera, and an OpenCV pipeline that corrects illumination, splits
+      touching colonies and counts them. Unusual colonies are flagged geometrically, as size and shape
+      outliers against the rest of the plate. The machine learning layer is designed to switch on once
+      labelled real colonies exist, and is not trained. Below are the blind-evaluation results; the
+      memo has the full write-up.
     </p>
     <div class="tags">
       <span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">Raspberry Pi</span><span class="tag">scikit-learn</span><span class="tag">Flask</span>

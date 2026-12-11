@@ -673,7 +673,7 @@
       <div class="fade-up">
         <p class="section-eyebrow">Expertise</p>
         <h2 class="section-title">Skills.</h2>
-        <p class="section-sub">Grouped the same way as my résumé, each tagged with the project that uses it.</p>
+        <p class="section-sub">Grouped by layer, each tagged with the project that uses it.</p>
       </div>
 
       <div class="skills-layout fade-up" style="transition-delay:0.1s">
@@ -863,12 +863,12 @@
       matrix: {
         metrics: [
           { value: '2.5', label: 'clock cycles per point' },
-          { value: '1.5 mm', label: 'RMS position error' },
-          { value: 'Exact', label: 'match to reference' },
+          { value: 'Bit-exact', label: 'vs the fixed-point reference' },
+          { value: '1.5 mm', label: 'RMS quantization error vs float' },
         ],
         sections: [
           ['What I built', 'Designed a 4x4 grid of multiply units in hardware, aimed at offloading the matrix math behind 3D point cloud transforms from a microcontroller; verified in cycle-accurate simulation.'],
-          ['Results', 'Transforms each 3D point in 2.5 clock cycles with 1.5 mm RMS position error, and matched a reference model exactly on every output.'],
+          ['Results', 'Transforms each 3D point in 2.5 clock cycles. Every output is bit-exact against the fixed-point reference model, with no tolerance allowed on that comparison. The 1.5 mm RMS (4.54 mm worst case) is the cost of the fixed-point format itself, measured against a floating-point reference, and sits about 6x inside the 28.2 mm bound the format guarantees.'],
           ['How I verified it', 'Proved the tests could catch failures by deliberately breaking the design, and set up automated testing that runs on every proposed change.'],
           ['Not measured yet', 'Simulation only. Maximum clock speed, the image filter benchmark and the comparison against a Cortex-M4 are not measured yet.'],
         ],
