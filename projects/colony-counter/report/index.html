@@ -321,7 +321,6 @@ a margin, giving about 8.9 pixels per millimeter at the current image
 size. The chamber is assembled.</p>
 <figure>
 <img src="../../../assets/report/chamber-exploded.png" alt="Exploded CAD view of the imaging chamber: base, drawer, plate stage with diffuser film beneath it, riser A with door, riser B, and lid, stacked vertically with alignment pins at each joint." loading="lazy"
-style="width:2.625in;height:3.34091in"
 alt="Figure 1. Imaging chamber, exploded view." />
 <figcaption aria-hidden="true"><p>Figure 1. Imaging chamber, exploded
 view.</p></figcaption>
@@ -340,7 +339,6 @@ the chamber was designed to run without it, so real-plate imaging does
 not wait on the corrected board.</p>
 <figure>
 <img src="../../../assets/report/power-pcb-top.png" alt="Top copper layer of the power board, 80 by 60 mm on 1.6 mm two-layer stock, showing the buck converter, inductor, LED switching transistor and three connectors with reference designators." loading="lazy"
-style="width:2.91667in;height:2.2961in"
 alt="Figure 2. First version of the power board, rendered from its manufacturing files." />
 <figcaption aria-hidden="true"><p>Figure 2. First version of the power
 board, rendered from its manufacturing files.</p></figcaption>
@@ -369,9 +367,8 @@ mm², or too far from round.</li>
 differs from the rest of the plate by more than 2.5 standard deviations
 are flagged, as are colonies touching a neighbour.</li>
 </ol>
-<figure>
+<figure class="wide">
 <img src="../../../assets/report/pipeline-stages.png" alt="Four pipeline stages on one worst-case held-out plate: the raw synthetic input, the image after illumination correction, the binary threshold isolating colonies, and watershed segmentation with each region drawn in a different colour." loading="lazy"
-style="width:5.83333in;height:1.49201in"
 alt="Figure 3. The first four steps on one computer-generated test plate: (a) original image, (b) after lighting correction, (c) black-and-white mask, (d) regions after watershed, one color per region." />
 <figcaption aria-hidden="true"><p>Figure 3. The first four steps on one
 computer-generated test plate: (a) original image, (b) after lighting
@@ -449,7 +446,7 @@ choice.</p>
 <p>I defined five held-out test conditions (Table 2). Each mainly pushes
 one property well beyond the range used during development and keeps the
 others at normal values. Each condition has 50 plates, 250 in total.</p>
-<table style="width:100%;">
+<div class="table-wrap"><table style="width:100%;">
 <caption><p>Table 2. Held-out test conditions.</p></caption>
 <colgroup>
 <col style="width: 31%" />
@@ -647,7 +644,6 @@ outlines. More than 200 correct splits were lost on that condition alone
 (Figure 4).</p>
 <figure>
 <img src="../../../assets/report/missed-colonies.png" alt="A touching-condition test plate before the fix. Each watershed region is a different colour and missed true colonies are circled in red. Several circles sit on regions that watershed had already separated correctly." loading="lazy"
-style="width:2.91667in;height:2.91667in"
 alt="Figure 4. A touching-condition test plate before the fix. Colors are watershed regions. Red circles are true colonies the method missed; several sit inside regions that watershed had already separated correctly." />
 <figcaption aria-hidden="true"><p>Figure 4. A touching-condition test
 plate before the fix. Colors are watershed regions. Red circles are true

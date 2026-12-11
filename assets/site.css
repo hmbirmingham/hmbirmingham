@@ -452,8 +452,14 @@
 
     .report-body figure { margin: 26px 0; }
     .report-body figure img {
-      width: 100%; display: block; border: 1px solid var(--border);
+      width: 100%; height: auto; display: block; border: 1px solid var(--border);
       border-radius: 12px; background: #fff;
+    }
+
+    /* a figure too wide to read inside the text column may exceed it */
+    .report-body figure.wide { width: 128%; margin-left: -14%; }
+    @media (max-width: 1180px) {
+      .report-body figure.wide { width: 100%; margin-left: 0; }
     }
     .report-body figcaption { font-size: 14px; line-height: 1.6; color: var(--text-tertiary); margin-top: 10px; }
 
