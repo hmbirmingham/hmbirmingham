@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardware Matrix Accelerator · Mikey Birmingham</title>
+  <meta name="description" content="A parameterized 4x4 systolic array in SystemVerilog that transforms a 3D point every 2.5 clock cycles, bit-exact against its fixed-point reference, verified with cocotb and mutation-tested. Simulation only: Fmax is not measured." />
+  <link rel="canonical" href="https://hmbirmingham.me/projects/matrix-accelerator/" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230071e3'/><text x='32' y='44' font-family='-apple-system,Helvetica,sans-serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'>MB</text></svg>" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://hmbirmingham.me/projects/matrix-accelerator/" />
+  <meta property="og:title" content="Hardware Matrix Accelerator" />
+  <meta property="og:description" content="A 4x4 systolic array in SystemVerilog: 2.5 clock cycles per 3D point, bit-exact against the fixed-point reference, mutation-tested in CI." />
+  <link rel="stylesheet" href="../../assets/site.css" />
+</head>
+<body class="doc">
+
+  <div class="topbar">
+    <a class="back" href="../../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Portfolio
+    </a>
+    <div class="topbar-actions">
+      <a class="tb-btn" href="https://github.com/hmbirmingham/systolic-array" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+        Source
+      </a>
+    </div>
+  </div>
+
+  <div class="page">
+    <p class="page-eyebrow">Hardware design · Oct 2026 to present</p>
+    <h1 class="page-title">Hardware Matrix<br>Accelerator.</h1>
+    <p class="page-lead">
+      A parameterized 4x4 systolic array in SystemVerilog, built to offload the matrix math behind 3D point cloud
+      transforms from a microcontroller. The 4x4 shape is deliberate: point cloud transforms are 4x4 homogeneous
+      matrix multiplies, so the array maps onto a real workload rather than an arbitrary benchmark size.
+      <b>Simulation only.</b>
+    </p>
+
+    <div class="page-tags">
+      <span class="tech-tag">SystemVerilog</span>
+      <span class="tech-tag">cocotb</span>
+      <span class="tech-tag">Python</span>
+      <span class="tech-tag">Yosys</span>
+      <span class="tech-tag">GitHub Actions</span>
+    </div>
+
+    <div class="chips">
+      <div class="chip"><div class="chip-v">2.5</div><div class="chip-k">clock cycles per 3D point</div></div>
+      <div class="chip"><div class="chip-v">Bit-exact</div><div class="chip-k">vs fixed-point reference</div></div>
+      <div class="chip"><div class="chip-v">1.50 mm</div><div class="chip-k">RMS quantization error</div></div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">What I built</div>
+      <h2>Sixteen multiply-accumulate cells on a diagonal wavefront.</h2>
+      <div class="prose">
+        <p>
+          Each processing element does one multiply-accumulate, parameterized on data and accumulator width, and
+          carries the product at full double width so that the worst-case product cannot overflow it. The dataflow
+          is output-stationary: every cell owns one element of the result for the whole tile, operands flow west
+          to east and north to south, and each cell forwards what it received one cycle later. That one-cycle hop
+          in both directions is what creates the diagonal wavefront, so the skew is a property of the dataflow
+          rather than something the testbench arranges.
+        </p>
+        <p>
+          Because the operands arrive skewed, each cell works on a different window of the tile. Rather than add
+          per-cell start logic, the feed is zero-padded outside each window, so an out-of-window product is zero
+          and every cell can run with its enable held high for the whole tile under a single broadcast clear. The
+          array exposes all sixteen accumulators flat, which is right for verification and unplaceable on a real
+          device at 512 bits, so a wrapper adds a shift-chain readout of one word per cycle. Each of these
+          choices is written up as a decision record in the repository.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">Results</div>
+      <h2>2.5 cycles per point, and no tolerance on correctness.</h2>
+      <div class="prose">
+        <p>
+          The 4x4 homogeneous transform benchmark runs four points per tile in 10 cycles including fill and drain,
+          which is <b>2.50 cycles per point</b>. The matrix is held in Q1.14 and the points in Q7.8, with
+          translation carried through a power-of-two scale on the homogeneous component.
+        </p>
+        <p>
+          Accuracy is reported as two separate things, because they answer different questions. Against the
+          fixed-point reference model the RTL is <b>bit-exact</b>, with no tolerance allowed on that comparison:
+          the hardware either matches or the test fails. Against a floating-point reference, the error is
+          <b>1.50 mm RMS and 4.54 mm worst case</b>, which is the cost of the fixed-point format itself rather
+          than a fault in the design. The derived error bound for this format is 28.2 mm, so the measured figures
+          sit about 6x inside what the format guarantees. Every figure in that row is printed by the testbench on
+          each CI run.
+        </p>
+        <h3>Synthesis</h3>
+        <p>
+          Yosys cell counts only. On iCE40 the 16-bit configuration needs 13,028 LUT4s, which is 170% of an HX8K,
+          so it does not fit. On ECP5 it infers one hard multiplier per cell and costs 515 LUT4s, and 16-bit costs
+          the same as 8-bit because the DSP block covers both widths. ECP5 is the target. Each number is a
+          committed report file that a single script regenerates.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">How I verified it</div>
+      <h2>Tests that are proven able to fail.</h2>
+      <div class="prose">
+        <p>
+          Every RTL output is checked against a NumPy model, never against expected values typed into a
+          testbench. The models wrap at the accumulator width to match the hardware, since Python's unbounded
+          integers would diverge on a long accumulation and the comparison would drift out of agreement for
+          reasons that have nothing to do with the design.
+        </p>
+        <p>
+          New testbenches are mutation-tested: I break the RTL on purpose and the suite has to catch it. Six
+          passing tests say nothing about whether they are capable of failing. CI runs the suite on the same
+          pinned toolchain as my local setup, on every pull request into the integration branches.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">What is not measured</div>
+      <h2>Where this stops.</h2>
+      <div class="callout">
+        <div class="prose">
+          <ul>
+            <li><b>Simulation only.</b> Place and route has not run, so maximum clock frequency is unmeasured and there is no wall-clock number. Cycles per point is an architectural comparison, not a speed claim.</li>
+            <li><b>No hardware.</b> Nothing has run on an FPGA. Bring-up is planned for summer 2027.</li>
+            <li><b>The image filter benchmark is not measured.</b> It is wired up as a second workload through im2col, with no results yet.</li>
+            <li><b>No microcontroller baseline yet.</b> The comparison against the same transform in C on a Cortex-M4 is the point of the project and it has not been run.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="page-foot">
+      Source, decision records and the committed synthesis reports are at
+      <a href="https://github.com/hmbirmingham/systolic-array" target="_blank" rel="noopener">github.com/hmbirmingham/systolic-array</a>.
+    </p>
+  </div>
+
+</body>
+</html>

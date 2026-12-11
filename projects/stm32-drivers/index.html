@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STM32 Bare-Metal Drivers · Mikey Birmingham</title>
+  <meta name="description" content="GPIO and UART drivers for an STM32 Cortex-M4 written from the reference manual with no vendor libraries. 115,108 baud against a 115,200 target, 0.08% error, verified on hardware, with a regression test for the clock bug that caused it." />
+  <link rel="canonical" href="https://hmbirmingham.me/projects/stm32-drivers/" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230071e3'/><text x='32' y='44' font-family='-apple-system,Helvetica,sans-serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'>MB</text></svg>" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://hmbirmingham.me/projects/stm32-drivers/" />
+  <meta property="og:title" content="STM32 Bare-Metal Drivers" />
+  <meta property="og:description" content="GPIO and UART from the reference manual, no vendor libraries. 0.08% baud error on hardware, and the wrong-clock bug that got there first." />
+  <link rel="stylesheet" href="../../assets/site.css" />
+</head>
+<body class="doc">
+
+  <div class="topbar">
+    <a class="back" href="../../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Portfolio
+    </a>
+    <div class="topbar-actions">
+      <a class="tb-btn" href="https://github.com/hmbirmingham/stm32-peripherals" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+        Source
+      </a>
+    </div>
+  </div>
+
+  <div class="page">
+    <p class="page-eyebrow">Embedded · Jul 2026 to present</p>
+    <h1 class="page-title">STM32 Bare-Metal<br>Drivers.</h1>
+    <p class="page-lead">
+      LED (GPIO) and serial (UART) drivers for an STM32 Cortex-M4, written from the chip's reference manual with
+      <b>no vendor libraries</b>, each tested on hardware on its own. The point of writing them this way is that
+      nothing is hidden: every register write is mine, and when the output was wrong I had to understand the clock
+      tree rather than file a bug against somebody's HAL.
+    </p>
+
+    <div class="page-tags">
+      <span class="tech-tag">C</span>
+      <span class="tech-tag">ARM Cortex-M4</span>
+      <span class="tech-tag">STM32</span>
+      <span class="tech-tag">ARM GCC</span>
+      <span class="tech-tag">st-flash</span>
+      <span class="tech-tag">SWD</span>
+    </div>
+
+    <div class="chips">
+      <div class="chip"><div class="chip-v">115,108</div><div class="chip-k">baud, target 115,200</div></div>
+      <div class="chip"><div class="chip-v">0.08%</div><div class="chip-k">baud error, on hardware</div></div>
+      <div class="chip"><div class="chip-v">35</div><div class="chip-k">lines, no corruption</div></div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">Results</div>
+      <h2>Measured on the part, not in a simulator.</h2>
+      <div class="prose">
+        <p>
+          The UART transmits at <b>115,108 baud against a 115,200 target</b>, an error of 0.08%, which is well
+          inside what an asynchronous receiver tolerates. Across a test of 35 transmitted lines there was no
+          corruption and no dropped characters, and data sent at the wrong speed was rejected rather than stored,
+          so a framing error does not quietly become bad data in a buffer. GPIO is done and verified on hardware
+          as well.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">What I fixed</div>
+      <h2>The output was garbage, and the clock was why.</h2>
+      <div class="prose">
+        <p>
+          The first working transmit produced garbled output at roughly 7,200 baud instead of 115,200, about
+          sixteen times too slow. The baud rate register is computed from the peripheral clock, and my arithmetic
+          assumed the wrong clock source, so the divisor was wrong by exactly the ratio between what I assumed and
+          what the peripheral was actually running at.
+        </p>
+        <p>
+          Tracing it meant reading the clock tree in the reference manual rather than guessing at the divisor,
+          which is the part of the exercise that was actually worth doing. The fix is a corrected baud divisor
+          calculation, and I added a regression test over the divisor arithmetic so the same wrong assumption
+          cannot come back silently in a refactor. The test runs from a single make target.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">What is not measured</div>
+      <h2>Where this stops.</h2>
+      <div class="callout">
+        <div class="prose">
+          <ul>
+            <li><b>No logic analyzer capture of the serial pin.</b> The bit timing is calculated from the configured baud rate and confirmed by the fact that a receiver decodes the stream without errors. It has not been measured on a scope, so I do not claim measured bit timing.</li>
+            <li><b>Two peripherals, not a driver library.</b> GPIO and UART are done. I2C, SPI, ADC with DMA and an RTOS port are on the roadmap and no code exists for them.</li>
+            <li><b>Transmit path.</b> The verified work is transmit and the rejection of wrong-speed data. I do not claim a validated receive path.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="page-foot">
+      Source and the regression test are at
+      <a href="https://github.com/hmbirmingham/stm32-peripherals" target="_blank" rel="noopener">github.com/hmbirmingham/stm32-peripherals</a>.
+    </p>
+  </div>
+
+</body>
+</html>
