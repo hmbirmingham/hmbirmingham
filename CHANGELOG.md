@@ -5,6 +5,26 @@ Format: **Phase · What · Why**.
 
 ---
 
+## 2026-12-14
+
+### Phase 7 · Depth-to-mesh results, December résumé
+
+**What changed**
+- The Hardware Matrix Accelerator page has a new section, "Where it goes next", with the
+  depth-to-mesh experiment from `explore/mesh` in the systolic-array repo: the fixed-point
+  error against its bound, the gap rule, and the noise study that moved the grid from
+  80x60 to 160x120. It says plainly that this is simulated only.
+- Tables inside project pages now use the same styling as the colony counter report.
+- Replaced the November résumé PDF with the December one and pointed every link at it.
+  The November PDF is removed from the site.
+
+**Why**
+The mesh results are the newest work on the array and the link between it and the 3D
+sensing tablet. The December résumé adds the Cigna TECDP internship and drops the GPA
+and phone number, so the copy people download should be that one.
+
+---
+
 ## 2026-11-16
 
 ### Phase 6 · Four projects, résumé-matched wording, November résumé
