@@ -464,21 +464,21 @@
     .report-body figcaption { font-size: 14px; line-height: 1.6; color: var(--text-tertiary); margin-top: 10px; }
 
     .table-wrap { overflow-x: auto; margin: 22px 0; -webkit-overflow-scrolling: touch; }
-    .report-body table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+    .report-body table, .prose table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
     .report-body caption {
       caption-side: top; text-align: left; font-size: 14px; font-weight: 600;
       color: var(--text-primary); padding-bottom: 10px;
     }
     .report-body caption p { font-size: 14px; color: var(--text-primary); margin: 0; }
-    .report-body th {
+    .report-body th, .prose th {
       text-align: left; font-weight: 600; font-size: 13px; color: var(--text-primary);
       border-bottom: 1.5px solid var(--border); padding: 9px 12px 9px 0; vertical-align: bottom;
     }
-    .report-body td {
+    .report-body td, .prose td {
       padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border);
       color: var(--text-secondary); vertical-align: top;
     }
-    .report-body tr:last-child td { border-bottom: none; }
+    .report-body tr:last-child td, .prose tr:last-child td { border-bottom: none; }
 
     /* references read as a dense list, not body prose */
     #references + p, .report-body h1#references ~ p {
