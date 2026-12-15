@@ -175,6 +175,53 @@
     </div>
 
     <div class="work">
+      <div class="work-label">Where it goes next</div>
+      <h2>One depth frame, turned into a 3D mesh.</h2>
+      <div class="prose">
+        <p>
+          The array is the first piece of a 3D sensing tablet. Before adding any hardware around it, I wanted to
+          know whether one depth frame becomes a recognizable mesh in the number format the array already has,
+          and what that asks of the hardware. I built a made-up room (a table, a chair, a ball, a cabinet) so the
+          true depth is known, and ran it through the same fixed-point reference the RTL is tested against.
+        </p>
+        <p>
+          <b>The format holds.</b> The largest coordinate error is <b>2.54 mm</b> at 160x120, inside a derived
+          bound of 5.63 mm, and the accumulator uses 25 of its 31 magnitude bits.
+        </p>
+        <p>
+          <b>The mesh needs a gap rule.</b> Joining every neighboring point smears objects into the wall behind
+          them. Skipping a square when its depth jumps by more than 10% (or 6 cm) fixes that, and wrongly dropped
+          none of the 4,287 squares that sit on a single surface.
+        </p>
+        <p>
+          <b>Noise set the resolution.</b> At 2% noise a 3x3 median cuts holes in good surfaces from 16.6% to
+          3.5%, but blurs edges, so more real gaps get joined (6.0% to 25.1%). Even with the median, small objects
+          fall apart at 80x60: only 47% of the table top survives. At 160x120 it is <b>88%</b>. I started out
+          leaning toward 80x60, and this changed my mind.
+        </p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Object kept, 3x3 median</th><th>80x60, 2% noise</th><th>160x120, 2% noise</th><th>160x120, 4% noise</th></tr></thead>
+          <tbody>
+            <tr><td>Table top</td><td>47%</td><td>88%</td><td>77%</td></tr>
+            <tr><td>Table legs</td><td>20%</td><td>71%</td><td>55%</td></tr>
+            <tr><td>Chair legs</td><td>21%</td><td>74%</td><td>55%</td></tr>
+            <tr><td>Ball</td><td>65%</td><td>86%</td><td>63%</td></tr>
+          </tbody>
+        </table></div>
+        <p>
+          The leaning spec that comes out of it: a 160x120 grid kept as a setting, one 3x3 median before the
+          array, and a depth-to-point step that adds about two multiplies per point. The median's cost is an
+          estimate, about 1,000 to 1,500 LUTs and no multipliers, not a synthesized number.
+        </p>
+        <p>
+          <b>Still open, and simulated only.</b> The noise levels are my assumptions, not a real sensor's, the
+          points come from the Python reference rather than the RTL, and the display's triangle budget is
+          untested. The experiment and its log are in the repository under <code>explore/mesh</code>.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
       <div class="work-label">What is not measured</div>
       <h2>Where this stops.</h2>
       <div class="callout">
