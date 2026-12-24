@@ -95,6 +95,18 @@
           format is 28.2 mm, so the measured figures sit about 6x inside what the format guarantees. Every figure
           is printed by the testbench on each CI run.
         </p>
+      </div>
+      <figure class="fig wide">
+        <img src="../../assets/mesh/lidar_mesh.webp" loading="lazy" width="1600" height="941" alt="Four panels: a raw lidar depth image at 256 by 192 where brighter means closer; the same frame rebuilt as a 3D mesh with points stored in Q7.8; the same mesh again with points in Q5.10, visibly smoother on flat surfaces; and a laser scanner's view of the same corner of the room as an independent reference." />
+        <figcaption>
+          What the number format costs, on one real lidar frame of a bathroom. Raw depth, then the same frame as
+          a mesh in two point formats, then the laser scanner's view of the same corner. Q7.8 stores points in
+          3.9 mm steps and puts a visible ripple across flat walls; Q5.10 moves the binary point within the same
+          sixteen bits and drops the median triangle tilt from 8.0° to 1.8°. No hardware changes between the
+          second and third panels. The fourth is the independent reference, not my output.
+        </figcaption>
+      </figure>
+      <div class="prose">
         <h3>Against the microcontroller</h3>
         <p>
           The same transform was measured in C on an <b>STM32F411RE</b>, on the board, with the cycle counter
@@ -210,13 +222,40 @@
           Every one of its <b>1,324,800 points matched the fixed-point reference bit for bit</b> on hardware, and
           the resulting surface sits 0.05 mm from a floating-point version of the same room at the median.
         </p>
+      </div>
+      <figure class="fig wide">
+        <img src="../../assets/mesh/lidar_room_fpga.webp" loading="lazy" width="1600" height="466" alt="Two renders of the same reconstructed bathroom side by side. The left is built from points transformed in floating point on a Mac, the right from points transformed in 16-bit fixed point by the array on the FPGA. The two are visually indistinguishable." />
+        <figcaption>
+          The same 69 frames joined into one room, twice: every point moved in floating point on the Mac, and
+          every point moved by the array on the ECP5 in sixteen bits. This is the comparison the whole
+          fixed-point argument rests on, and the honest summary is that you cannot see the difference. Measured,
+          it is 0.05 mm at the median, against roughly 5 mm that the frames themselves disagree by.
+        </figcaption>
+      </figure>
+      <div class="prose">
         <p>
           The board has since taken over the step before the array too, turning raw depth readings into points
           with two multiplies each, which cut a frame from 3.2 s to 1.17 s. That work, including a figure I had
           to retract and a test suite that missed two planted bugs, is written up in
           <a href="depth-to-mesh/">Depth to mesh</a>.
         </p>
+        <h3>The decision the array does not get to make</h3>
+        <p>
+          How many points arrive is set outside the array, and it is the choice that most affects whether the
+          result is usable. At 80x60 the thin structures fall apart: table legs keep <b>20%</b> of their squares
+          under 2% noise, against <b>71% at 160x120</b>. Cleanup does not rescue them and resolution does, at
+          four times the points and four times the triangles.
+        </p>
       </div>
+      <figure class="fig wide">
+        <img src="../../assets/mesh/room_sizes.webp" loading="lazy" width="1600" height="1416" alt="A two by three grid of renders of a made-up room containing a table, chair and ball, comparing an 80 by 60 depth grid on the left against 160 by 120 on the right, at 2 percent and 4 percent noise with and without median filtering. Table and chair legs disintegrate at the lower resolution and survive at the higher one." />
+        <figcaption>
+          80x60 on the left against 160x120 on the right, on a made-up room where the true depth is known. The
+          legs of the table and chair are what the coarser grid loses first, and they are exactly the obstacles a
+          machine would need to see. This is the figure behind choosing 160x120, which in turn sets the rate the
+          array has to be fed at.
+        </figcaption>
+      </figure>
     </div>
 
     <div class="work">
