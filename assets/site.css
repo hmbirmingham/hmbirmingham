@@ -102,7 +102,12 @@
     body.nav-open .nav-overlay { opacity: 1; pointer-events: all; }
 
     /* ── MAIN ── */
-    main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; }
+    /* min-width: 0 matters here. A flex item defaults to min-width: auto, so
+       main refused to shrink below its widest section and the 240px sidebar
+       pushed the page past the viewport on anything under about 1030px. The
+       grids inside are all auto-fill and reflow on their own once main can
+       actually shrink. */
+    main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; min-width: 0; }
     section {
       min-height: 100vh; padding: 80px 64px;
       display: flex; flex-direction: column; justify-content: center;
@@ -158,8 +163,11 @@
     /* Two columns, not three. The two featured cards span the full row, so an
        empty track can never collapse on its own, and the two remaining cards
        would sit in 2 of 3 columns with a hole on the right. A 420px minimum
-       gives two even columns here and still falls to one on a narrow screen. */
-    .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
+       gives two even columns at full width.
+       min(420px, 100%) is what keeps that honest: between 769px and 1024px the
+       sidebar is still there and leaves the grid about 400px, which a flat
+       420px minimum overflows. */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px; }
 
     .project-card {
       background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
@@ -280,9 +288,12 @@
     }
     .contact-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
     .contact-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    /* same min-width: auto trap as main: without this the email address cannot
+       wrap and spills out of its own card */
+    .contact-card > div:not(.contact-icon) { min-width: 0; }
     .contact-icon svg { width: 20px; height: 20px; }
     .contact-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-tertiary); margin-bottom: 2px; }
-    .contact-value { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .contact-value { font-size: 14px; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
 
     /* ── RESUME ── */
     #resume { background: var(--surface-solid); }
