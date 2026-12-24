@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Depth to Mesh · Hardware Matrix Accelerator · Mikey Birmingham</title>
+  <meta name="description" content="An open experiment: can one depth frame become a recognizable 3D mesh in the 16-bit format a 4x4 systolic array already uses? Twelve findings, from a made-up room to a real iPad lidar scan reconstructed through an FPGA, with all 1,324,800 points bit-exact against the reference and the room checked against a laser scanner." />
+  <link rel="canonical" href="https://hmbirmingham.me/projects/matrix-accelerator/depth-to-mesh/" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230071e3'/><text x='32' y='44' font-family='-apple-system,Helvetica,sans-serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'>MB</text></svg>" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://hmbirmingham.me/projects/matrix-accelerator/depth-to-mesh/" />
+  <meta property="og:title" content="Depth to Mesh: a room rebuilt through an FPGA" />
+  <meta property="og:description" content="Twelve findings on turning depth readings into a 3D mesh in 16-bit fixed point, ending with a real lidar scan of a room rebuilt through a systolic array on an ECP5, bit-exact over 1,324,800 points." />
+  <meta property="og:image" content="https://hmbirmingham.me/assets/mesh/lidar_room_fpga.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="../../../assets/site.css" />
+</head>
+<body class="doc">
+
+  <div class="topbar">
+    <a class="back" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      Hardware Matrix Accelerator
+    </a>
+    <div class="topbar-actions">
+      <a class="tb-btn" href="https://github.com/hmbirmingham/systolic-array/tree/main/explore/mesh" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+        Source
+      </a>
+    </div>
+  </div>
+
+  <div class="page">
+    <p class="page-eyebrow">Experiment · open · started 13 Dec 2026</p>
+    <h1 class="page-title">Depth to Mesh.</h1>
+    <p class="page-lead">
+      Can one depth frame become a recognizable 3D mesh using the number format the 4x4 array already has, and
+      what does that ask of the hardware around it? Twelve findings, starting with a made-up room on my Mac and
+      ending with a real room rebuilt through the array on an FPGA.
+      <b>This is an open experiment, not a finished result:</b> the leanings below are where the evidence points
+      today, and several of them have a named condition that would change them.
+    </p>
+
+    <div class="chips">
+      <div class="chip"><div class="chip-v">1,324,800</div><div class="chip-k">points through the FPGA, all bit-exact</div></div>
+      <div class="chip"><div class="chip-v">0.13 mm</div><div class="chip-k">99% of the room against floating point</div></div>
+      <div class="chip"><div class="chip-v">1.17 s</div><div class="chip-k">per frame, down from 38.5 s</div></div>
+      <div class="chip"><div class="chip-v">2%</div><div class="chip-k">too small against a laser scanner</div></div>
+    </div>
+
+    <div class="fig wide">
+      <img src="../../../assets/mesh/lidar_room_fpga.webp" alt="Two renders of the same reconstructed bathroom side by side, one built from points transformed in floating point on a Mac and one from points transformed in 16-bit fixed point on the FPGA. The two are visually indistinguishable." loading="lazy" width="1600" height="466" />
+      <figcaption>
+        The same 69 lidar frames joined into one room, twice. Left, every point moved in floating point on the
+        Mac. Right, every point moved by the systolic array on an ECP5 in 16 bits. All 1,324,800 points match
+        the fixed-point reference exactly, and the two surfaces sit 0.05 mm apart at the median.
+      </figcaption>
+    </div>
+
+    <div class="work">
+      <div class="work-label">The question</div>
+      <h2>Does 16-bit fixed point survive contact with a real room?</h2>
+      <div class="prose">
+        <p>
+          The array transforms 3D points in 16-bit fixed point because that is what fits in one DSP block per
+          cell. That choice is cheap in hardware and easy to defend in isolation. The thing it does not tell
+          you is whether a room rebuilt out of those points still looks like the room.
+        </p>
+        <p>
+          So the experiment runs the whole path: depth readings in, points out, triangles joined between
+          neighbours, and the result compared against both a floating-point version of itself and, at the end,
+          a separate laser scanner. The first four findings use a made-up room, where the true depth is known
+          exactly. The rest use a real scan.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">On a made-up room</div>
+      <h2>The format is fine. The mesh needs a rule.</h2>
+      <div class="prose">
+        <p>
+          The largest coordinate error is <b>2.44 mm at 80x60 and 2.54 mm at 160x120</b>, inside the derived
+          bound of 5.63 mm. The accumulator uses 25 of its 31 magnitude bits, so the headroom is real but not
+          generous.
+        </p>
+        <p>
+          Joining every neighbouring pair of readings into triangles smears objects into the wall behind them.
+          Skipping a square when its depth jumps by more than 10%, or 6 cm, whichever is larger, fixes that,
+          and it wrongly dropped <b>none of the 4,287 squares</b> that sit on a single surface.
+        </p>
+      </div>
+      <div class="fig">
+        <img src="../../../assets/mesh/room_mesh.webp" alt="Two renders of a made-up room containing a table, chair, ball and cabinet, one with objects smeared into the wall behind them and one with the gap rule applied so objects have clean edges." loading="lazy" width="1600" height="941" />
+        <figcaption>The made-up room, joined without and with the gap rule.</figcaption>
+      </div>
+      <div class="prose">
+        <h3>Noise breaks the small things</h3>
+        <p>
+          At 2% noise over 20 seeds, a 3x3 median fixes most of the holes, and it is not free: it blurs object
+          edges, so more real gaps get wrongly joined.
+        </p>
+      </div>
+      <div class="dtable">
+        <table>
+          <caption class="sr-only">Depth cleanup methods compared at 80x60 with 2% noise</caption>
+          <thead>
+            <tr><th>Cleanup</th><th>Holes in good surfaces</th><th>Median depth error</th><th>Median tilt error</th><th>Real gaps wrongly joined</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>None</td><td>16.6%</td><td>45.5 mm</td><td>51.3°</td><td>6.0%</td></tr>
+            <tr><td>3x3 median</td><td>3.5%</td><td>23.9 mm</td><td>22.0°</td><td>25.1%</td></tr>
+            <tr><td>Average of 4 frames</td><td>6.4%</td><td>23.9 mm</td><td>32.1°</td><td>13.1%</td></tr>
+            <tr><td>Median, then average of 4</td><td><b>3.0%</b></td><td><b>12.8 mm</b></td><td><b>13.5°</b></td><td>24.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fig">
+        <img src="../../../assets/mesh/room_noise.webp" alt="A grid of renders of the made-up room comparing no cleanup, a 3x3 median, averaging four frames, and median followed by averaging, under 2 percent depth noise." loading="lazy" width="1600" height="1416" />
+        <figcaption>Cleanup methods under 2% noise, at 80x60.</figcaption>
+      </div>
+      <div class="prose">
+        <p>
+          Resolution brings the small objects back far more effectively than cleanup does. Table legs keep
+          <b>20% of their squares at 80x60 and 71% at 160x120</b>, and chair legs 21% against 74%. It costs four
+          times the points, 115.2 KB per frame, and about four times the triangles.
+        </p>
+      </div>
+      <div class="fig wide">
+        <img src="../../../assets/mesh/room_sizes.webp" alt="A two-by-three grid of renders comparing an 80x60 depth grid against 160x120 under 2 and 4 percent noise, showing table and chair legs disintegrating at the lower resolution and surviving at the higher one." loading="lazy" width="1600" height="1416" />
+        <figcaption>
+          80x60 on the left against 160x120 on the right. The thin structures, table legs and chair legs, are
+          what the lower grid loses first.
+        </figcaption>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">On a real lidar scan</div>
+      <h2>The point format was the thing I had wrong.</h2>
+      <div class="prose">
+        <p>
+          The scan is a bathroom recorded with an iPad Pro's lidar at 256x192 cells per frame. Q7.8 stores points
+          in 3.9 mm steps, which puts a visible ripple on flat walls. Moving the binary point costs nothing in
+          hardware, since it is the same 16 bits either way:
+        </p>
+      </div>
+      <div class="dtable">
+        <table>
+          <thead><tr><th>Point format</th><th>Reach</th><th>Step</th><th>Median tilt</th><th>90% within</th></tr></thead>
+          <tbody>
+            <tr><td>Q7.8</td><td>128 m</td><td>3.91 mm</td><td>8.0°</td><td>22.8°</td></tr>
+            <tr><td>Q6.9</td><td>64 m</td><td>1.95 mm</td><td>4.2°</td><td>10.8°</td></tr>
+            <tr><td><b>Q5.10</b></td><td>32 m</td><td>0.98 mm</td><td><b>1.8°</b></td><td>4.7°</td></tr>
+            <tr><td>Q4.11</td><td>16 m</td><td>0.49 mm</td><td>1.0°</td><td>2.4°</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fig">
+        <img src="../../../assets/mesh/lidar_mesh.webp" alt="Renders of one real lidar depth frame turned into a mesh, compared across point formats." loading="lazy" width="1600" height="941" />
+        <figcaption>One real lidar frame as a mesh. Source scan: Apple ARKitScenes, validation scene 45261179.</figcaption>
+      </div>
+      <div class="prose">
+        <p>
+          Two assumptions from the made-up room turned out to be wrong about this sensor. Cell-to-cell noise is
+          about <b>0.06% of the distance</b>, against the 1 to 4% I invented, and no readings are missing. Against
+          the laser scanner the median error is <b>17 mm, with 90% within 34 mm</b>, over 4.9 million readings
+          from 0.3 to 3.1 m. Most of that is a steady offset: the lidar reads about 16 mm short.
+        </p>
+        <p>
+          The weak spot is edges. The gap rule cuts only 0.34% of good surface, but <b>47.5% of the gaps the laser
+          scanner sees have no gap in the lidar mesh</b>, because the lidar blurs depth across object edges. That
+          is a sensor limit, not a format limit, and no amount of fixed-point precision addresses it.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">Through the hardware</div>
+      <h2>The board gives the same points.</h2>
+      <div class="prose">
+        <p>
+          One 160x120 frame through the array on a ULX3S in Q5.10: all <b>19,200 points matched the reference bit
+          for bit</b>, largest rounding error 0.73 mm. The frame took 38.5 s, almost all of it the serial link.
+        </p>
+      </div>
+      <div class="fig">
+        <img src="../../../assets/mesh/lidar_fpga.webp" alt="A mesh built from points that were transformed by the systolic array running on the ULX3S board." loading="lazy" width="1600" height="937" />
+        <figcaption>The same frame, with the 4x4 transform done on the FPGA instead of the Mac.</figcaption>
+      </div>
+      <div class="prose">
+        <p>
+          Then the whole room. 69 frames, <b>all 1,324,800 points bit-exact</b>, built twice so the two could be
+          compared against each other:
+        </p>
+      </div>
+      <div class="dtable">
+        <table>
+          <thead><tr><th></th><th>Mac, floating point</th><th>FPGA, 16-bit</th></tr></thead>
+          <tbody>
+            <tr><td>Triangles in the bathroom</td><td>73,646</td><td>73,605</td></tr>
+            <tr><td>Largest error on a point</td><td>reference</td><td>0.89 mm</td></tr>
+            <tr><td>Distance between the two surfaces</td><td>reference</td><td><b>0.05 mm median, 99% within 0.25 mm</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <p>
+          That is far below the roughly 5 mm the frames themselves disagree by, so the 16-bit format is not what
+          limits this room. The question the experiment set out to answer is answered: the format survives.
+        </p>
+        <h3>Joining 69 frames needs the drift corrected</h3>
+        <p>
+          The scan records where the sensor was about ten times a second, and those positions drift, so a wall
+          seen again later lands in a second place. Half the frames did the fitting and the other half measured
+          it, as the distance between the same surface seen twice:
+        </p>
+      </div>
+      <div class="dtable">
+        <table>
+          <thead><tr><th>Positions</th><th>Within 5 s, median</th><th>More than 5 s apart, median</th><th>More than 5 s, 90% within</th></tr></thead>
+          <tbody>
+            <tr><td>Nearest recorded</td><td>8.2 mm</td><td>14.8 mm</td><td>34.6 mm</td></tr>
+            <tr><td>Blended to the frame's time</td><td><b>5.6 mm</b></td><td>12.5 mm</td><td>29.4 mm</td></tr>
+            <tr><td>Drift corrected</td><td>5.9 mm</td><td><b>5.3 mm</b></td><td><b>16.7 mm</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <p>
+          Correcting drift makes frames close in time slightly worse, 5.9 mm against 5.6. All of its gain is on
+          places seen again later. This measures how well the frames agree with each other, which is not the same
+          as how accurate the room is.
+        </p>
+      </div>
+      <div class="fig">
+        <img src="../../../assets/mesh/lidar_room.webp" alt="A reconstructed bathroom built from 69 lidar frames joined into a single mesh." loading="lazy" width="1600" height="941" />
+        <figcaption>69 frames over 35 s, joined into one room: 71,412 triangles on a 2 cm grid.</figcaption>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">Against an independent reference</div>
+      <h2>The room is about 2% too small.</h2>
+      <div class="prose">
+        <p>
+          Agreeing with itself is not accuracy. The laser scanner saw two ends of the room, so each end could be
+          checked by laying my room on the laser's surfaces as one rigid piece. What is left over is my error:
+        </p>
+      </div>
+      <div class="dtable">
+        <table>
+          <thead><tr><th>Room</th><th>Basin end</th><th>Size</th><th>Shower end</th><th>Size</th></tr></thead>
+          <tbody>
+            <tr><td>Recorded positions</td><td>4.2 mm</td><td>-1.4%</td><td>7.1 mm</td><td>-1.3%</td></tr>
+            <tr><td>Drift corrected</td><td>4.7 mm</td><td>-1.8%</td><td>7.9 mm</td><td>-1.6%</td></tr>
+            <tr><td>Drift corrected, lidar offset removed</td><td><b>3.2 mm</b></td><td><b>-0.5%</b></td><td><b>6.8 mm</b></td><td><b>-1.1%</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <p>
+          This is the finding I would most like to have come out differently. <b>Correcting the drift made the
+          frames agree and the match to the laser slightly worse.</b> The lidar reads short, 15 mm at one end and
+          21 mm at the other, which pulls the walls in and shrinks the room. Removing that offset explains part
+          of the shrinkage. I do not know what causes the rest.
+        </p>
+        <p>
+          The check has limits worth stating. It covers 16% of the room at one end and 21% at the other, and no
+          laser frame ties the two ends together, so the overall length and width are not checked at all. The
+          laser's own frames agree to 0.6 and 0.9 mm, and when I made my room 1% bigger on purpose the check
+          measured about 1% bigger, so the method itself works.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">Moving more into hardware</div>
+      <h2>The FPGA now starts from raw depth.</h2>
+      <div class="prose">
+        <p>
+          Until this point the Mac turned each distance into a point and the board only moved it. Now the board
+          does both, with two multiplies per point ahead of the array. Lengths are in half millimetres, because
+          the lidar reports whole millimetres and doubling needs no multiplier.
+        </p>
+      </div>
+      <div class="dtable">
+        <table>
+          <thead><tr><th></th><th>Points from the Mac</th><th>From raw depth</th></tr></thead>
+          <tbody>
+            <tr><td>Points that differ from the reference</td><td>0 of 1,324,800</td><td>0 of 1,324,800</td></tr>
+            <tr><td>Time per frame</td><td>3.2 s</td><td><b>1.17 s</b></td></tr>
+            <tr><td>All 69 frames</td><td>223 s</td><td><b>81 s</b></td></tr>
+            <tr><td>Distance to the floating-point room, 99% within</td><td>0.25 mm</td><td><b>0.13 mm</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <p>
+          It is faster because the Mac now sends 2 bytes per point instead of 16 and gets 6 back instead of 16.
+          Half-millimetre steps reach 16.4 m, against 8.2 m for quarter steps; the deepest reading in this scan is
+          5.8 m, and 8.2 m leaves too little room for a larger space.
+        </p>
+        <p>
+          A cell with no reading comes back marked as missing, returned as -32768 in all three coordinates. A
+          sensor that simply sends zero would otherwise put a point at its own position. This scan has no missing
+          readings, so that path was tested with made-up frames: <b>96,000 points, all bit-exact, 10,477 correctly
+          marked</b>.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">What I got wrong</div>
+      <h2>A retraction, and a planted-bug audit.</h2>
+      <div class="prose">
+        <p>
+          I first reported the FPGA room as 99% within <b>1.12 mm</b> of the floating-point one. That was mostly my
+          comparison rather than the hardware. Each room built its grid starting from a corner derived from its own
+          points, so the two grids sat a fraction of a millimetre apart. Shifting a grid by 0.25 mm with
+          <em>identical</em> points reproduced the effect, giving 2.47 mm. With one grid for both rooms the real
+          figures are <b>0.25 mm for the old format and 0.13 mm for the new</b>. The original number made the FPGA
+          look considerably worse than it is.
+        </p>
+        <p>
+          The depth-to-points tests passed first time, which is not reassuring on its own, so I planted 25 bugs to
+          see whether the suite could fail. <b>It missed two.</b> Both were limits off by one, because no test
+          reached exactly 32,768. I added tests at those values plus four similar bugs, and all 29 are now caught.
+        </p>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">What this does not cover</div>
+      <h2>Where the experiment stops.</h2>
+      <div class="callout">
+        <div class="prose">
+          <ul>
+            <li><b>No live sensor.</b> The distances come from a file that Apple had already processed, and this scan has no missing readings. A bare sensor may be noisier, and how much is still open.</li>
+            <li><b>The link is nowhere near live.</b> One frame takes 1.17 s at 1M baud. The lidar recorded 60 frames a second. Sending only what changed between frames may help more than a faster link, which is the next thing being simulated.</li>
+            <li><b>The poses are worked out on the Mac</b>, using the whole scan at once. Whether drift can be corrected as frames arrive is untested.</li>
+            <li><b>The display end does not exist yet.</b> The experiment closes when a saved scene appears on a display as a recognizable mesh. The half that ends at matching points is done; the half that puts it on a screen is not.</li>
+            <li><b>The median filter is an estimate, not a synthesis result.</b> Roughly 1,000 to 1,500 LUTs, no multipliers, 1 to 2 memory blocks, about one row of delay. Nothing has been built to check that.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="cite">
+      The lidar scan is validation scene 45261179 from Apple's ARKitScenes dataset, used under its licence. The
+      figures here are renders derived from it; the dataset itself is not redistributed.
+      Baruch, Chen, Dehghan, Dimry, Feigin, Fu, Gebauer, Joffe, Kurz, Schwartz and Shulman,
+      "ARKitScenes: A Diverse Real-World Dataset for 3D Indoor Scene Understanding Using Mobile RGB-D Data",
+      NeurIPS 2021 Datasets and Benchmarks Track.
+    </p>
+
+    <p class="page-foot">
+      The scripts, the full printed output and the running log are at
+      <a href="https://github.com/hmbirmingham/systolic-array/tree/main/explore/mesh" target="_blank" rel="noopener">github.com/hmbirmingham/systolic-array/explore/mesh</a>.
+    </p>
+  </div>
+
+</body>
+</html>
