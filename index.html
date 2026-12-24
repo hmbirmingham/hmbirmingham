@@ -159,11 +159,12 @@
           <div class="project-title">Hardware Matrix Accelerator</div>
           <div class="project-desc">
             A 4x4 grid of multiply units in hardware that offloads the matrix math behind 3D point cloud
-            transforms from a microcontroller, measured against the same transform running on the microcontroller.
+            transforms from a microcontroller. Now running on an ECP5 FPGA, where it rebuilt a real lidar scan
+            of a room with every point matching the reference exactly.
           </div>
           <div class="chips">
-            <div class="chip"><div class="chip-v">36x</div><div class="chip-k">fewer cycles than the Cortex-M4</div></div>
-            <div class="chip"><div class="chip-v">83.68 MHz</div><div class="chip-k">post-route on an LFE5U-25F</div></div>
+            <div class="chip"><div class="chip-v">168.75 MHz</div><div class="chip-k">measured on the board, twice the estimate</div></div>
+            <div class="chip"><div class="chip-v">1,324,800</div><div class="chip-k">points bit-exact on silicon</div></div>
           </div>
           <div class="tech-tags">
             <span class="tech-tag">SystemVerilog</span>
