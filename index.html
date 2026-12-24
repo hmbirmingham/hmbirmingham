@@ -151,27 +151,38 @@
           <span class="go">Read the full project <svg class="go-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span>
         </a>
 
-        <!-- Hardware matrix accelerator -->
-        <a class="project-card" href="projects/matrix-accelerator/">
-          <div class="project-icon" style="background: linear-gradient(135deg, #0071e3, #5ac8fa)">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <!-- FEATURED: hardware matrix accelerator -->
+        <a class="project-card featured" href="projects/matrix-accelerator/">
+          <div class="card-head">
+            <div class="project-icon" style="background: linear-gradient(135deg, #0071e3, #5ac8fa)">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </div>
+            <span class="card-lab">On ECP5 hardware since Dec 2026</span>
           </div>
-          <div class="project-title">Hardware Matrix Accelerator</div>
-          <div class="project-desc">
-            A 4x4 grid of multiply units in hardware that offloads the matrix math behind 3D point cloud
-            transforms from a microcontroller. Now running on an ECP5 FPGA, where it rebuilt a real lidar scan
-            of a room with every point matching the reference exactly.
+          <div>
+            <div class="project-title">Hardware Matrix Accelerator</div>
+            <div class="project-desc">
+              A 4x4 grid of multiply units in hardware that rebuilds a 3D world from depth readings, offloading
+              the matrix math behind point cloud transforms from a microcontroller. It now runs on an ECP5 FPGA,
+              where it reconstructed a real lidar scan of a room with all 1,324,800 points matching the reference
+              exactly, and clocked to roughly twice the speed the tools predicted.
+            </div>
           </div>
           <div class="chips">
             <div class="chip"><div class="chip-v">168.75 MHz</div><div class="chip-k">measured on the board, twice the estimate</div></div>
+            <div class="chip"><div class="chip-v">20.8 M</div><div class="chip-k">3D points per second</div></div>
             <div class="chip"><div class="chip-v">1,324,800</div><div class="chip-k">points bit-exact on silicon</div></div>
+            <div class="chip"><div class="chip-v">36x</div><div class="chip-k">fewer cycles than the Cortex-M4</div></div>
           </div>
           <div class="tech-tags">
             <span class="tech-tag">SystemVerilog</span>
             <span class="tech-tag">cocotb</span>
+            <span class="tech-tag">Python</span>
             <span class="tech-tag">Yosys</span>
+            <span class="tech-tag">nextpnr</span>
+            <span class="tech-tag">GitHub Actions</span>
           </div>
-          <span class="go">View project <svg class="go-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span>
+          <span class="go">Read the full project <svg class="go-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span>
         </a>
 
         <!-- STM32 drivers -->

@@ -155,7 +155,11 @@
 
     /* ── PROJECTS ── */
     #projects { background: var(--surface-solid); }
-    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+    /* Two columns, not three. The two featured cards span the full row, so an
+       empty track can never collapse on its own, and the two remaining cards
+       would sit in 2 of 3 columns with a hole on the right. A 420px minimum
+       gives two even columns here and still falls to one on a narrow screen. */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
 
     .project-card {
       background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
