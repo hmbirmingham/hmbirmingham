@@ -4,13 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hardware Matrix Accelerator · Mikey Birmingham</title>
-  <meta name="description" content="A parameterized 4x4 systolic array in SystemVerilog that transforms a 3D point every 2.5 clock cycles. Moving the arithmetic into ECP5 hard multipliers cut it from 13,028 LUT4s, which does not fit an HX8K, to 515 LUT4s plus 16 DSP blocks. Post-route Fmax is 83.68 MHz on an LFE5U-25F, and the same transform measured on an STM32F411RE takes 90.0 cycles per point against the array's 2.50." />
+  <meta name="description" content="A parameterized 4x4 systolic array in SystemVerilog, now running on an ECP5 FPGA. It clocks to 168.75 MHz on the board against nextpnr's 83.50 MHz estimate, transforms 20.8 million 3D points per second, and rebuilt a real lidar scan of a room with all 1,324,800 points bit-exact against the reference. The same transform on an STM32F411RE costs 90.0 cycles per point against the array's 2.50." />
   <link rel="canonical" href="https://hmbirmingham.me/projects/matrix-accelerator/" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230071e3'/><text x='32' y='44' font-family='-apple-system,Helvetica,sans-serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'>MB</text></svg>" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://hmbirmingham.me/projects/matrix-accelerator/" />
+  <meta property="og:image" content="https://hmbirmingham.me/assets/mesh/lidar_room_fpga.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:title" content="Hardware Matrix Accelerator" />
-  <meta property="og:description" content="A 4x4 systolic array in SystemVerilog: 2.50 clock cycles per 3D point against 90.0 on the Cortex-M4 it offloads, with a post-route Fmax of 83.68 MHz on ECP5." />
+  <meta property="og:description" content="A 4x4 systolic array in SystemVerilog, running on an ECP5 at 168.75 MHz, twice the tool's estimate. It rebuilt a real room from lidar with 1,324,800 points bit-exact." />
   <link rel="stylesheet" href="../../assets/site.css" />
 </head>
 <body class="doc">
@@ -21,6 +23,7 @@
       Back to Portfolio
     </a>
     <div class="topbar-actions">
+      <a class="tb-btn" href="depth-to-mesh/">Depth to mesh</a>
       <a class="tb-btn" href="https://github.com/hmbirmingham/systolic-array" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
         Source
@@ -35,7 +38,8 @@
       A parameterized 4x4 systolic array in SystemVerilog, built to offload the matrix math behind 3D point cloud
       transforms from a microcontroller. The 4x4 shape is deliberate: point cloud transforms are 4x4 homogeneous
       matrix multiplies, so the array maps onto a real workload rather than an arbitrary benchmark size.
-      <b>Not yet on an FPGA:</b> timing is post-route, and the processor it is measured against is real.
+      <b>It now runs on an FPGA.</b> The board arrived in December 2026, and the array has since rebuilt a real
+      lidar scan of a room with every point matching the reference exactly.
     </p>
 
     <div class="page-tags">
@@ -47,10 +51,10 @@
     </div>
 
     <div class="chips">
-      <div class="chip"><div class="chip-v">2.50</div><div class="chip-k">clock cycles per 3D point</div></div>
+      <div class="chip"><div class="chip-v">168.75 MHz</div><div class="chip-k">measured on the board, twice the estimate</div></div>
+      <div class="chip"><div class="chip-v">20.8 M</div><div class="chip-k">3D points per second at 83.33 MHz</div></div>
+      <div class="chip"><div class="chip-v">1,324,800</div><div class="chip-k">points bit-exact on silicon</div></div>
       <div class="chip"><div class="chip-v">36x</div><div class="chip-k">fewer cycles than the Cortex-M4</div></div>
-      <div class="chip"><div class="chip-v">83.68 MHz</div><div class="chip-k">post-route on an LFE5U-25F</div></div>
-      <div class="chip"><div class="chip-v">16 of 28</div><div class="chip-k">ECP5 DSP blocks used</div></div>
     </div>
 
     <div class="work">
@@ -91,6 +95,18 @@
           format is 28.2 mm, so the measured figures sit about 6x inside what the format guarantees. Every figure
           is printed by the testbench on each CI run.
         </p>
+      </div>
+      <figure class="fig wide">
+        <img src="../../assets/mesh/lidar_mesh.webp" loading="lazy" width="1600" height="941" alt="Four panels: a raw lidar depth image at 256 by 192 where brighter means closer; the same frame rebuilt as a 3D mesh with points stored in Q7.8; the same mesh again with points in Q5.10, visibly smoother on flat surfaces; and a laser scanner's view of the same corner of the room as an independent reference." />
+        <figcaption>
+          What the number format costs, on one real lidar frame of a bathroom. Raw depth, then the same frame as
+          a mesh in two point formats, then the laser scanner's view of the same corner. Q7.8 stores points in
+          3.9 mm steps and puts a visible ripple across flat walls; Q5.10 moves the binary point within the same
+          sixteen bits and drops the median triangle tilt from 8.0° to 1.8°. No hardware changes between the
+          second and third panels. The fourth is the independent reference, not my output.
+        </figcaption>
+      </figure>
+      <div class="prose">
         <h3>Against the microcontroller</h3>
         <p>
           The same transform was measured in C on an <b>STM32F411RE</b>, on the board, with the cycle counter
@@ -115,7 +131,9 @@
         <p>
           That trade is what the resource profile should be read on. On an LFE5U-25F the array uses about
           <b>2% of the LUTs and 16 of the 28 DSP blocks</b>, so the headroom it leaves is logic headroom, not
-          arithmetic headroom. Control logic, bus plumbing and a soft-core orchestrator fit in what remains
+          arithmetic headroom. On the LFE5U-85F actually fitted to the board the same sixteen multipliers are
+          16 of 156, which is why the depth step could be added in front of the array without an argument about
+          where to put it. Control logic, bus plumbing and a soft-core orchestrator fit in what remains
           without an argument. A second DSP-heavy engine does not, and that is the constraint that decides what
           this can share a device with.
         </p>
@@ -131,10 +149,12 @@
           a correction of each other, since they measure different modules in different units, and only the
           multiplier figure is directly comparable.
         </p>
-        <h3>Timing</h3>
+        <h3>Timing, before the board</h3>
         <p>
           Place and route gives <b>83.68 MHz</b> at DATA_W=16 on an LFE5U-25F, speed grade 6. The critical path
           is 11.951 ns, split almost evenly between logic and routing, and it runs through a multiplier output.
+          The section below is what the chip actually did with that, and the short version is that the estimate
+          was pessimistic by about a factor of two.
         </p>
         <p>
           That figure is deliberately the pessimistic one. Across five placement seeds the spread is 83.68 to
@@ -149,6 +169,93 @@
           written up as a decision record in the repository.
         </p>
       </div>
+    </div>
+
+    <div class="work">
+      <div class="work-label">On the board</div>
+      <h2>Twice the clock the tool predicted.</h2>
+      <div class="prose">
+        <p>
+          The hardware is a ULX3S carrying an <b>LFE5U-85F</b>, brought up in December 2026. I checked the chip
+          answered before building anything for it, so that a later failure could not be blamed on the cable, and
+          worked up in steps: an LED, then a serial link, then the array, then a real workload.
+        </p>
+        <p>
+          The array has its own clock while the link stays at 25 MHz, so a clock fast enough to break the array
+          cannot also break the link, and I can still read the error count out of a design that is computing
+          nonsense. Sweeping that clock with an on-chip timer:
+        </p>
+      </div>
+      <div class="dtable">
+        <table>
+          <thead><tr><th>Array clock</th><th>Words checked</th><th>Wrong</th></tr></thead>
+          <tbody>
+            <tr><td>25 MHz to <b>168.75 MHz</b>, 12 steps</td><td>106.7 million at each</td><td><b>0</b></td></tr>
+            <tr><td>175 MHz</td><td>106.7 million</td><td>2,033</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <p>
+          nextpnr estimated <b>83.50 MHz</b> for every one of those builds, with the slowest path inside the
+          array. This chip ran at roughly twice that and then failed sharply rather than degrading. The clock is
+          measured against the board's 25 MHz crystal and cross-checked against the Mac's clock on long runs,
+          which agreed to about 0.1%.
+        </p>
+        <p>
+          The timer itself had to be shown capable of reporting failure: with one wrong answer planted among the
+          stored products, 1,000 passes reported it <b>exactly 1,000 times</b>.
+        </p>
+        <h3>What that is worth in points</h3>
+        <p>
+          A tile of four points costs <b>16.00 clocks</b> with every result read out, and <b>10.00 clocks</b>
+          computing alone, which confirms the 2.50 cycles per point the simulation claimed. At 83.33 MHz that is
+          <b>20.8 million points per second</b>, or 33.3 million counting compute only.
+        </p>
+        <p>
+          I am quoting the rate at 83.33 MHz rather than at the 168.75 MHz the part survived, because the higher
+          figure rests on a few seconds of a sweep and the lower one is a clock I would actually ship.
+        </p>
+        <h3>Then a real room</h3>
+        <p>
+          The workload is a lidar scan of a bathroom recorded with an iPad Pro, 69 frames joined into one room.
+          Every one of its <b>1,324,800 points matched the fixed-point reference bit for bit</b> on hardware, and
+          the resulting surface sits 0.05 mm from a floating-point version of the same room at the median.
+        </p>
+      </div>
+      <figure class="fig wide">
+        <img src="../../assets/mesh/lidar_room_fpga.webp" loading="lazy" width="1600" height="466" alt="Two renders of the same reconstructed bathroom side by side. The left is built from points transformed in floating point on a Mac, the right from points transformed in 16-bit fixed point by the array on the FPGA. The two are visually indistinguishable." />
+        <figcaption>
+          The same 69 frames joined into one room, twice: every point moved in floating point on the Mac, and
+          every point moved by the array on the ECP5 in sixteen bits. This is the comparison the whole
+          fixed-point argument rests on, and the honest summary is that you cannot see the difference. Measured,
+          it is 0.05 mm at the median, against roughly 5 mm that the frames themselves disagree by.
+        </figcaption>
+      </figure>
+      <div class="prose">
+        <p>
+          The board has since taken over the step before the array too, turning raw depth readings into points
+          with two multiplies each, which cut a frame from 3.2 s to 1.17 s. That work, including a figure I had
+          to retract and a test suite that missed two planted bugs, is written up in
+          <a href="depth-to-mesh/">Depth to mesh</a>.
+        </p>
+        <h3>The decision the array does not get to make</h3>
+        <p>
+          How many points arrive is set outside the array, and it is the choice that most affects whether the
+          result is usable. At 80x60 the thin structures fall apart: table legs keep <b>20%</b> of their squares
+          under 2% noise, against <b>71% at 160x120</b>. Cleanup does not rescue them and resolution does, at
+          four times the points and four times the triangles.
+        </p>
+      </div>
+      <figure class="fig wide">
+        <img src="../../assets/mesh/room_sizes.webp" loading="lazy" width="1600" height="1416" alt="A two by three grid of renders of a made-up room containing a table, chair and ball, comparing an 80 by 60 depth grid on the left against 160 by 120 on the right, at 2 percent and 4 percent noise with and without median filtering. Table and chair legs disintegrate at the lower resolution and survive at the higher one." />
+        <figcaption>
+          80x60 on the left against 160x120 on the right, on a made-up room where the true depth is known. The
+          legs of the table and chair are what the coarser grid loses first, and they are exactly the obstacles a
+          machine would need to see. This is the figure behind choosing 160x120, which in turn sets the rate the
+          array has to be fed at.
+        </figcaption>
+      </figure>
     </div>
 
     <div class="work">
@@ -180,17 +287,21 @@
       <div class="callout">
         <div class="prose">
           <ul>
-            <li><b>Post-route estimates, not silicon.</b> 83.68 MHz comes from nextpnr's timing model, and pad placement is whatever the tool chose, since no board has been bought and inventing ball numbers would not be reproducible anyway. Nothing has run on an FPGA. Bring-up is planned for summer 2027.</li>
+            <li><b>One board, short runs, one temperature.</b> 168.75 MHz held for a few seconds per step, on the only board I have, at room temperature. Heat, supply voltage, long runs and part-to-part variation are all untested, and the stored tiles are random, so a rarer pattern could fail lower. Treat it as what this chip did on the bench, not as a speed grade.</li>
+            <li><b>The link is the system, and it is slow.</b> The array is no longer the bottleneck: a frame takes 1.17 s, of which simulation puts about 12 ms in the hardware and the rest on a 1M baud serial link that is already running at 98% of what the wire can carry. The lidar that recorded the scan produced 60 frames a second. Nothing here is close to live, and widening the link is the next real problem rather than a detail.</li>
+            <li><b>The 20.8 million points per second is the array fed from block RAM.</b> It is the array's own rate, not the rate of a system that has to get points in from a sensor and results back out. The 36x against the Cortex-M4 is still compute against compute.</li>
+            <li><b>Not a live sensor.</b> The depth comes from a recorded file that Apple had already processed, and that scan has no missing readings. The sensor poses are worked out on the Mac using the whole scan at once, which a real-time system could not do.</li>
             <li><b>The image filter benchmark is not measured.</b> It is wired up as a second workload through im2col, with no results yet.</li>
-            <li><b>The data path is not designed.</b> 2.50 cycles per point is compute alone, so the 36x is a ceiling rather than a result: if moving a point costs more than transforming it, the offload is not worth making. Place and route hints at how tight this gets, with 167 of the 197 available pads already used at DATA_W=16, so the interface cannot simply be made wider.</li>
-            <li><b>No power figure, on either side.</b> An ECP5 draws considerably more than a Cortex-M4 does working, so energy per transform could be worse even where latency is better. For an offload meant to sit in an embedded system that matters, and nothing here measures it.</li>
+            <li><b>No power figure, on either side.</b> An ECP5 draws considerably more than a Cortex-M4 does working, so energy per transform could be worse even where latency is better. For an offload meant to sit in an embedded system that matters, and nothing here measures it. This is now the largest unmeasured thing on the page.</li>
           </ul>
         </div>
       </div>
     </div>
 
     <p class="page-foot">
-      Source, decision records and the committed synthesis reports are at
+      The depth-to-mesh experiment, including the lidar room rebuilt through this array, is written up at
+      <a href="depth-to-mesh/">Depth to mesh</a>. Source, decision records, the build log and the committed
+      synthesis reports are at
       <a href="https://github.com/hmbirmingham/systolic-array" target="_blank" rel="noopener">github.com/hmbirmingham/systolic-array</a>.
     </p>
   </div>
